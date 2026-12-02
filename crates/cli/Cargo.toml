@@ -168,7 +168,7 @@ sitroom-contract = { version = "0.9.0", path = "../contract" }
 sitroom-modules = { version = "0.9.0", path = "../modules", default-features = false }
 sitroom-tui = { version = "0.9.0", path = "../tui" }
 sitroom-web = { version = "0.9.0", path = "../web" }
-etag-write = "0.2.4"
+etag-write = "0.3.0"
 flate2 = "1.1.10"
 path-guard = "0.3.2"
 reqwest = "0.13.5"
