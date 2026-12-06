@@ -10,7 +10,7 @@ importers:
     dependencies:
       '@osdlc/markdown-render':
         specifier: ^0.8.2
-        version: 0.8.3
+        version: 0.8.4
       '@osdlc/markdown-render-vue':
         specifier: ^0.8.1
         version: 0.8.1(vue@3.5.44(typescript@6.0.3))
@@ -77,6 +77,10 @@ packages:
     resolution: {integrity: sha512-CKMIs1ih+BG1szfFVjhUeOz8n/S5/qCn0tR9b16E8J9N/8+4uimHTqvjrAdaPI6l3t0LFt2aImTg/zMnzJu58w==}
     engines: {node: '>=22'}
 
+  '@osdlc/markdown-link@0.12.0':
+    resolution: {integrity: sha512-xAOG7yRB7Ca48tb8v/ixymcWr6BuV2WQKOukjtjhahbFv28oWdIZF0V4JphM0wwBNbvpX4PfF0/BCIwN4XquWw==}
+    engines: {node: '>=22'}
+
   '@osdlc/markdown-render-vue@0.8.1':
     resolution: {integrity: sha512-uNFbksdYVDDdjTKa/0eQbKTBH31KT2IwSi+IKwBStvhs0R2yIpcdA/TvMY4u1rs+CBbor6EnybJyzkiInoP83Q==}
     engines: {node: '>=22'}
@@ -95,8 +99,24 @@ packages:
       mermaid:
         optional: true
 
+  '@osdlc/markdown-render@0.8.4':
+    resolution: {integrity: sha512-pUdaULSzx2uzE1mj1wYSasjASBB62d2XA3puRsLy2yAcpKuvnwXnR8BmoS9In390oDm9YksKCu13NGOSQHXAMg==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      katex: ^0.19.1
+      mermaid: ^11.12.2
+    peerDependenciesMeta:
+      katex:
+        optional: true
+      mermaid:
+        optional: true
+
   '@osdlc/markdown-tags@0.4.3':
     resolution: {integrity: sha512-bci3uEkQ0eCCAvozQTcCRMKIZj5MmzTnyNzmgZIJulgzlHHi2W5bJNXay/bsHQ5MizUowbR/msrQKGTRv8q6Cw==}
+    engines: {node: '>=22'}
+
+  '@osdlc/markdown-tags@0.4.4':
+    resolution: {integrity: sha512-0Zl9tASI6c88bzyeaPCeKlXIR8R8yOY8Enc9+lG659ulzuWh5gGTOtJQ7dGw87/6751UObMQaY8ud/xPtSbSaw==}
     engines: {node: '>=22'}
 
   '@osdlc/tsconfig@0.4.1':
@@ -896,6 +916,8 @@ snapshots:
 
   '@osdlc/markdown-link@0.11.1': {}
 
+  '@osdlc/markdown-link@0.12.0': {}
+
   '@osdlc/markdown-render-vue@0.8.1(vue@3.5.44(typescript@6.0.3))':
     dependencies:
       '@osdlc/gfm-table': 0.5.1
@@ -929,9 +951,34 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
+  '@osdlc/markdown-render@0.8.4':
+    dependencies:
+      '@osdlc/markdown-link': 0.12.0
+      '@osdlc/markdown-tags': 0.4.4
+      '@types/hast': 3.0.5
+      '@types/mdast': 4.0.4
+      '@types/unist': 3.0.3
+      github-slugger: 2.0.0
+      rehype-raw: 7.0.0
+      rehype-sanitize: 6.0.0
+      rehype-stringify: 10.0.1
+      remark-gfm: 4.0.1
+      remark-math: 6.0.0
+      remark-parse: 11.0.0
+      remark-rehype: 11.1.2
+      shiki: 4.6.0
+      unified: 11.0.5
+      unist-util-visit: 5.2.0
+    transitivePeerDependencies:
+      - supports-color
+
   '@osdlc/markdown-tags@0.4.3':
     dependencies:
       '@osdlc/markdown-link': 0.11.1
+
+  '@osdlc/markdown-tags@0.4.4':
+    dependencies:
+      '@osdlc/markdown-link': 0.12.0
 
   '@osdlc/tsconfig@0.4.1': {}
 
