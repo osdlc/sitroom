@@ -1714,7 +1714,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d045de693cb712d0b22c6a64be5b953f67b3ce00ab5ad3dd5d8b441886ab8e1a"
 dependencies = [
  "quote",
- "syn 3.0.9",
+ "syn 2.0.119",
 ]
 
 [[package]]
@@ -2206,9 +2206,9 @@ dependencies = [
 
 [[package]]
 name = "etag-write"
-version = "0.3.0"
+version = "0.3.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3709281cf053f4c0569ef2bdb58c467522036846c9e78ae2707d31cdffa9a8cf"
+checksum = "7fc38dbe3f4963e88adeabeadd73d2a5fea604b2833d65c28156943488475de0"
 dependencies = [
  "sha2 0.10.9",
  "thiserror 2.0.21",
