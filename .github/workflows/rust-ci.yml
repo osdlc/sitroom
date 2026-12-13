@@ -50,7 +50,7 @@ defaults:
 
 jobs:
   core:
-    uses: osdlc/osdlc/.github/workflows/rust-ci-core.yml@2419043759e28780926a0871dea3c170b7039e5a # osdlc/osdlc main, PR #867 merged
+    uses: osdlc/osdlc/.github/workflows/rust-ci-core.yml@6b2984f60ebb6014b0ccf76e833817089528f381 # osdlc/osdlc main
     with:
       # Plain `cargo test` covers the default members, which leave out the
       # Tauri desktop app (see the header).
@@ -82,12 +82,12 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: osdlc/osdlc/.github/actions/rust-toolchain@2419043759e28780926a0871dea3c170b7039e5a # as `core`
+      - uses: osdlc/osdlc/.github/actions/rust-toolchain@6b2984f60ebb6014b0ccf76e833817089528f381 # as `core`
         with:
           workspace: .
           components: clippy
 
-      - uses: osdlc/osdlc/.github/actions/rust-build-cache@2419043759e28780926a0871dea3c170b7039e5a # as `core`
+      - uses: osdlc/osdlc/.github/actions/rust-build-cache@6b2984f60ebb6014b0ccf76e833817089528f381 # as `core`
         with:
           workspace: .
 
@@ -107,11 +107,11 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: osdlc/osdlc/.github/actions/rust-toolchain@2419043759e28780926a0871dea3c170b7039e5a # as `core`
+      - uses: osdlc/osdlc/.github/actions/rust-toolchain@6b2984f60ebb6014b0ccf76e833817089528f381 # as `core`
         with:
           workspace: .
 
-      - uses: osdlc/osdlc/.github/actions/rust-build-cache@2419043759e28780926a0871dea3c170b7039e5a # as `core`
+      - uses: osdlc/osdlc/.github/actions/rust-build-cache@6b2984f60ebb6014b0ccf76e833817089528f381 # as `core`
         with:
           workspace: .
 
@@ -144,11 +144,11 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: osdlc/osdlc/.github/actions/rust-toolchain@2419043759e28780926a0871dea3c170b7039e5a # as `core`
+      - uses: osdlc/osdlc/.github/actions/rust-toolchain@6b2984f60ebb6014b0ccf76e833817089528f381 # as `core`
         with:
           workspace: .
 
-      - uses: osdlc/osdlc/.github/actions/rust-build-cache@2419043759e28780926a0871dea3c170b7039e5a # as `core`
+      - uses: osdlc/osdlc/.github/actions/rust-build-cache@6b2984f60ebb6014b0ccf76e833817089528f381 # as `core`
         with:
           workspace: .
 

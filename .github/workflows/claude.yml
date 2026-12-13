@@ -28,5 +28,5 @@ jobs:
       contents: read
       pull-requests: write
       issues: write
-    uses: osdlc/osdlc/.github/workflows/claude.yml@472b898782005d32fd9cb0074b73b1e285d636c1 # osdlc/osdlc#764; @main once merged
+    uses: osdlc/osdlc/.github/workflows/claude.yml@6b2984f60ebb6014b0ccf76e833817089528f381 # osdlc/osdlc main
     secrets: inherit

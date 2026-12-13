@@ -82,7 +82,7 @@ jobs:
             exit 1
           fi
 
-      - uses: osdlc/osdlc/.github/actions/rust-toolchain@2419043759e28780926a0871dea3c170b7039e5a # as rust-ci.yml
+      - uses: osdlc/osdlc/.github/actions/rust-toolchain@6b2984f60ebb6014b0ccf76e833817089528f381 # as rust-ci.yml
         with:
           workspace: .
 
@@ -151,7 +151,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: osdlc/osdlc/.github/actions/rust-toolchain@2419043759e28780926a0871dea3c170b7039e5a # as rust-ci.yml
+      - uses: osdlc/osdlc/.github/actions/rust-toolchain@6b2984f60ebb6014b0ccf76e833817089528f381 # as rust-ci.yml
         with:
           workspace: .
           targets: ${{ matrix.target }}
