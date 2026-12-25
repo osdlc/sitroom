@@ -10,17 +10,17 @@ importers:
     dependencies:
       '@osdlc/markdown-render':
         specifier: ^0.8.2
-        version: 0.8.4
+        version: 0.8.6
       '@osdlc/markdown-render-vue':
         specifier: ^0.8.1
-        version: 0.8.1(vue@3.5.44(typescript@6.0.3))
+        version: 0.8.2(vue@3.5.44(typescript@6.0.3))
       vue:
         specifier: ^3.5.44
         version: 3.5.44(typescript@6.0.3)
     devDependencies:
       '@osdlc/tsconfig':
         specifier: ^0.4.1
-        version: 0.4.1
+        version: 0.4.2
       '@types/node':
         specifier: ^24.19.2
         version: 24.19.2
@@ -69,26 +69,22 @@ packages:
   '@jsdevtools/ono@7.1.3':
     resolution: {integrity: sha512-4JQNk+3mVzK3xh2rqd6RB4J46qUR19azEHBneZyTZM+c456qOrbbM/5xcR8huNCCcbVt7+UmizG6GuUvPvKUYg==}
 
-  '@osdlc/gfm-table@0.5.1':
-    resolution: {integrity: sha512-zx1lowKQS6oSSk/LCW/9iEB4th+GviMGhzN/AFov7jkVAZVT7S6RI0RJ9hHqtcapv7AJ3poXp4FhP+GitRCWeA==}
+  '@osdlc/gfm-table@0.5.2':
+    resolution: {integrity: sha512-eCWeHezPhR6RRbZ35bMGDbOLguaq5m0SDEP0Vt3S1+qIW1JndTB6LRM1mXf6jbX2elRlRVfiPQrqMWejdIepiA==}
     engines: {node: '>=22'}
 
-  '@osdlc/markdown-link@0.11.1':
-    resolution: {integrity: sha512-CKMIs1ih+BG1szfFVjhUeOz8n/S5/qCn0tR9b16E8J9N/8+4uimHTqvjrAdaPI6l3t0LFt2aImTg/zMnzJu58w==}
+  '@osdlc/markdown-link@0.12.1':
+    resolution: {integrity: sha512-xCq2MBrSj3ihFUcBStybZSken7EbnKKUGBiK9YcpLDyfI37+8b6HRFYf6oRF4SMyeQ4dluVFgq/R83dRLXAXPw==}
     engines: {node: '>=22'}
 
-  '@osdlc/markdown-link@0.12.0':
-    resolution: {integrity: sha512-xAOG7yRB7Ca48tb8v/ixymcWr6BuV2WQKOukjtjhahbFv28oWdIZF0V4JphM0wwBNbvpX4PfF0/BCIwN4XquWw==}
-    engines: {node: '>=22'}
-
-  '@osdlc/markdown-render-vue@0.8.1':
-    resolution: {integrity: sha512-uNFbksdYVDDdjTKa/0eQbKTBH31KT2IwSi+IKwBStvhs0R2yIpcdA/TvMY4u1rs+CBbor6EnybJyzkiInoP83Q==}
+  '@osdlc/markdown-render-vue@0.8.2':
+    resolution: {integrity: sha512-UcwC9maMDHYSiJTz1r4fdl8hjiyOQyAkY3mxXIRSFmal4ekxQVvh42XXXJHo/kQyOfbJ1x+eEsx01OaZuVp9PA==}
     engines: {node: '>=22'}
     peerDependencies:
       vue: ^3.5
 
-  '@osdlc/markdown-render@0.8.3':
-    resolution: {integrity: sha512-Kdl6P242ExjQ2vJhP1S3CW10m0rkPZ1tU8FyRuB5U0xwnFpIWzGMoJfnku3Re2cvsjA07qhUbpHLdoNf2RSZKg==}
+  '@osdlc/markdown-render@0.8.6':
+    resolution: {integrity: sha512-s1qou/SigV498cLR4HEiH0GxVHga8LAxV6smr/ixaFkkViGjavPyG6Mu1aRaWJkpUvhS3jTuQ65ByFZuZlbqGA==}
     engines: {node: '>=22'}
     peerDependencies:
       katex: ^0.19.1
@@ -99,28 +95,12 @@ packages:
       mermaid:
         optional: true
 
-  '@osdlc/markdown-render@0.8.4':
-    resolution: {integrity: sha512-pUdaULSzx2uzE1mj1wYSasjASBB62d2XA3puRsLy2yAcpKuvnwXnR8BmoS9In390oDm9YksKCu13NGOSQHXAMg==}
-    engines: {node: '>=22'}
-    peerDependencies:
-      katex: ^0.19.1
-      mermaid: ^11.12.2
-    peerDependenciesMeta:
-      katex:
-        optional: true
-      mermaid:
-        optional: true
-
-  '@osdlc/markdown-tags@0.4.3':
-    resolution: {integrity: sha512-bci3uEkQ0eCCAvozQTcCRMKIZj5MmzTnyNzmgZIJulgzlHHi2W5bJNXay/bsHQ5MizUowbR/msrQKGTRv8q6Cw==}
+  '@osdlc/markdown-tags@0.4.5':
+    resolution: {integrity: sha512-mZYiAZtFuPSKHii+qGxT1q975brOR34WKEyd9g7s9Cedb+pOogiXQsS+TTadyO3s2ZVM7hYAIWWa+a80ezgoBA==}
     engines: {node: '>=22'}
 
-  '@osdlc/markdown-tags@0.4.4':
-    resolution: {integrity: sha512-0Zl9tASI6c88bzyeaPCeKlXIR8R8yOY8Enc9+lG659ulzuWh5gGTOtJQ7dGw87/6751UObMQaY8ud/xPtSbSaw==}
-    engines: {node: '>=22'}
-
-  '@osdlc/tsconfig@0.4.1':
-    resolution: {integrity: sha512-JqtQNvOP0ZGc7DWfLFBw2AqTi7WTsQ4zPcs2cHhtXk5HDLc/cKapkuTBtHmMKs178VUxDuv8Z8bs4qp2zF4tiA==}
+  '@osdlc/tsconfig@0.4.2':
+    resolution: {integrity: sha512-xDNkkuOyhwSPYNFl8tMl4PtFPh7m4u+d8FMR3h5NZYwd1FmVRqpZUJhJhueYI1bcCmMKGxNqLcGBVHJeUzqu0w==}
 
   '@oxc-project/types@0.155.0':
     resolution: {integrity: sha512-SeE8JPwW1xs1tHeNycjUtUBdhorRa8o4jlvjwk49R7/Z291i+4DQa7JJIgOm/TaYQZx+QrPQbVJ/9c8dMIZN8Q==}
@@ -912,16 +892,14 @@ snapshots:
 
   '@jsdevtools/ono@7.1.3': {}
 
-  '@osdlc/gfm-table@0.5.1': {}
+  '@osdlc/gfm-table@0.5.2': {}
 
-  '@osdlc/markdown-link@0.11.1': {}
+  '@osdlc/markdown-link@0.12.1': {}
 
-  '@osdlc/markdown-link@0.12.0': {}
-
-  '@osdlc/markdown-render-vue@0.8.1(vue@3.5.44(typescript@6.0.3))':
+  '@osdlc/markdown-render-vue@0.8.2(vue@3.5.44(typescript@6.0.3))':
     dependencies:
-      '@osdlc/gfm-table': 0.5.1
-      '@osdlc/markdown-render': 0.8.3
+      '@osdlc/gfm-table': 0.5.2
+      '@osdlc/markdown-render': 0.8.6
       '@types/hast': 3.0.5
       '@types/unist': 3.0.3
       vue: 3.5.44(typescript@6.0.3)
@@ -930,10 +908,10 @@ snapshots:
       - mermaid
       - supports-color
 
-  '@osdlc/markdown-render@0.8.3':
+  '@osdlc/markdown-render@0.8.6':
     dependencies:
-      '@osdlc/markdown-link': 0.11.1
-      '@osdlc/markdown-tags': 0.4.3
+      '@osdlc/markdown-link': 0.12.1
+      '@osdlc/markdown-tags': 0.4.5
       '@types/hast': 3.0.5
       '@types/mdast': 4.0.4
       '@types/unist': 3.0.3
@@ -951,36 +929,11 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@osdlc/markdown-render@0.8.4':
+  '@osdlc/markdown-tags@0.4.5':
     dependencies:
-      '@osdlc/markdown-link': 0.12.0
-      '@osdlc/markdown-tags': 0.4.4
-      '@types/hast': 3.0.5
-      '@types/mdast': 4.0.4
-      '@types/unist': 3.0.3
-      github-slugger: 2.0.0
-      rehype-raw: 7.0.0
-      rehype-sanitize: 6.0.0
-      rehype-stringify: 10.0.1
-      remark-gfm: 4.0.1
-      remark-math: 6.0.0
-      remark-parse: 11.0.0
-      remark-rehype: 11.1.2
-      shiki: 4.6.0
-      unified: 11.0.5
-      unist-util-visit: 5.2.0
-    transitivePeerDependencies:
-      - supports-color
+      '@osdlc/markdown-link': 0.12.1
 
-  '@osdlc/markdown-tags@0.4.3':
-    dependencies:
-      '@osdlc/markdown-link': 0.11.1
-
-  '@osdlc/markdown-tags@0.4.4':
-    dependencies:
-      '@osdlc/markdown-link': 0.12.0
-
-  '@osdlc/tsconfig@0.4.1': {}
+  '@osdlc/tsconfig@0.4.2': {}
 
   '@oxc-project/types@0.155.0': {}
 
