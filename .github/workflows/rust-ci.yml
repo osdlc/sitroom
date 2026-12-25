@@ -65,9 +65,9 @@ jobs:
       # directly). The setup fails instead, so their Node and Python runs are
       # never skipped. Bun is optional and not installed: the SDK example
       # tests run the TypeScript examples under Node either way. The
-      # same-widget example's test also skips a version whose tools are missing:
-      # Go, Ruby, curl and jq. Not checked on Windows, whose job never checked
-      # them.
+      # same-widget example's test skips a version whose tools are missing (Go,
+      # Ruby, curl, jq), so the setup checks those too. Not on Windows, whose
+      # job never checked them.
       node-version: '24'
       # One line, as the workflow asks (`>-` folds it). The macOS image has no
       # Go, so Homebrew installs it there.
