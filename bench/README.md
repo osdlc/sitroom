@@ -24,8 +24,8 @@ Each file names its own machine and commit.
 
 Memory is resident memory, so what processes share is counted once for each. Expect other numbers on
 other machines: earlier macOS figures were 4 to 20 MB for a Python plugin and 45 to 140 MB for Node,
-where this run has 14 to 27 MB and 80 to 129 MB (`rss_kb`, in units of 1,024 KB). A new run replaces
-the files; run it from a clean checkout, and update the numbers in [docs/modules.md](../docs/modules.md) with it.
+where this run has 14 to 27 MB and 80 to 129 MB (from `rss_kb`; 1 MB is 1,024 KB
+here). A new run replaces the files; run it from a clean checkout, and update the numbers in [docs/modules.md](../docs/modules.md) with it.
 
 ## Runtime: startup, render, memory, CPU
 

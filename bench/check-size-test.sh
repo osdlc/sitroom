@@ -39,5 +39,7 @@ reset; sed -i '/^bundle.dev\t/d' "$budget"
 expect 1 "NO BUDGET   bundle.dev" "a bundle in Cargo.toml with no budget"
 reset; printf 'module.gone\t5\n' >>"$budget"
 expect 1 "NO FEATURE  module.gone" "a budget for a module that is gone"
+reset; printf 'bundle.dev\t5\n' >>"$budget"
+expect 1 "TWICE       bundle.dev" "two budgets for one build"
 
 exit "$failed"

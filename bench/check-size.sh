@@ -26,6 +26,12 @@ fi
 # that exists. Needs no build, so CI catches a new module without its line.
 features=$(sed -n 's/^\(bundle\|module\)-\([a-z0-9-]*\) = .*/\1.\2/p' crates/cli/Cargo.toml)
 named=$(awk -F'\t' '!/^#/ && NF { print $1 }' "$budget")
+twice=$(sort <<<"$named" | uniq -d)
+if [[ -n $twice ]]; then
+    sed 's/^/TWICE       /' <<<"$twice"
+    echo "$budget has more than one line for these"
+    exit 1
+fi
 unmatched=$(diff <(printf '%s\n' bundle.none bundle.all "$features" | sort) <(sort <<<"$named") || true)
 if [[ -n $unmatched ]]; then
     sed -n 's/^< /NO BUDGET   /p; s/^> /NO FEATURE  /p' <<<"$unmatched"
