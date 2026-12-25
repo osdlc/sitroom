@@ -261,6 +261,14 @@ async fn an_unreadable_queue_is_an_error() {
             "200 OK",
             r#"{"at":1793000000000,"waiting":true,"workers":4,"p99_ms":182}"#,
         ),
+        serve(
+            "200 OK",
+            r#"{"at":1793000000000,"waiting":1e400,"workers":4,"p99_ms":182}"#,
+        ),
+        serve(
+            "200 OK",
+            r#"{"at":1793000000000.5,"waiting":14,"workers":4,"p99_ms":182}"#,
+        ),
     ] {
         let message = format!("can't read the queue stats from {url}");
         for (name, mut plugin) in applets() {

@@ -11,8 +11,9 @@ async function fetchStats(): Promise<Record<"at" | "waiting" | "workers" | "p99_
     const response = await fetch(config.url, { signal: AbortSignal.timeout(10_000) });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const stats = await response.json();
-    if (![stats.at, stats.waiting, stats.workers, stats.p99_ms].every(Number.isFinite)) {
-      throw new Error("a number is missing");
+    const numbers = [stats.waiting, stats.workers, stats.p99_ms];
+    if (!Number.isInteger(stats.at) || !numbers.every(Number.isFinite)) {
+      throw new Error("a number is missing or wrong");
     }
     return stats;
   } catch (err) {
