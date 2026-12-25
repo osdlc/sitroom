@@ -2206,9 +2206,9 @@ dependencies = [
 
 [[package]]
 name = "etag-write"
-version = "0.3.2"
+version = "0.3.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bfbd1565eb328e776f23f7be9a4b3d4b99f4e32b0719a5816f48a5ad60461ab4"
+checksum = "b107ff38d6b061f28654b057fe290eb2e901928a5c4560a9cbfab7028c3bab44"
 dependencies = [
  "sha2 0.10.9",
  "thiserror 2.0.21",
@@ -5869,9 +5869,9 @@ checksum = "35fb2e5f958ec131621fdd531e9fc186ed768cbe395337403ae56c17a74c68ec"
 
 [[package]]
 name = "path-guard"
-version = "0.3.5"
+version = "0.3.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "36af9836344c29d5709a92169f5efdfc0a5719025adc6293ca01fcf3bfc1fc04"
+checksum = "93dc0e81a1279f0506f8be038aff2031c2aa7f958055bbb76b2a0d703f276cea"
 dependencies = [
  "thiserror 2.0.21",
 ]
