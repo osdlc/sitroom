@@ -192,6 +192,36 @@ async fn same_view() {
     }
 }
 
+/// Numbers show as they are, whole or not.
+#[tokio::test]
+async fn a_fraction_is_kept() {
+    let url = serve(
+        "200 OK",
+        r#"{"at":1793000000000,"waiting":14,"workers":4,"p99_ms":182.5}"#,
+    );
+    let want = "Waiting 14 · Workers 4 · p99 182.5 ms";
+    let mut http = declarative_config("declarative-http");
+    http["url"] = json!(url);
+    let mut modules: Vec<(&str, Box<dyn Module>, Value)> = vec![
+        ("http", sitroom_modules::builtin("http").unwrap(), http),
+        (
+            "builtin-rust",
+            Box::new(queue_builtin::Queue::default()),
+            json!({ "url": url }),
+        ),
+    ];
+    for (name, plugin) in applets() {
+        modules.push((name, Box::new(plugin), json!({ "url": url })));
+    }
+    for (name, mut module, config) in modules {
+        module.init(config).await.unwrap();
+        assert_eq!(module.render().await.unwrap().summary, want, "{name}");
+    }
+    if have("curl") && have("jq") {
+        assert_eq!(file_view("fraction", &url, &[]).await.1.summary, want);
+    }
+}
+
 /// `fields` can't draw a chart or set a status: that version is the others'
 /// row of stats.
 #[tokio::test]
@@ -218,6 +248,10 @@ async fn an_unreadable_queue_is_an_error() {
         serve("500 Internal Server Error", STATS),
         serve("200 OK", "not json"),
         serve("200 OK", r#"{"at":1793000000000,"waiting":14}"#),
+        serve(
+            "200 OK",
+            r#"{"at":1793000000000,"waiting":true,"workers":4,"p99_ms":182}"#,
+        ),
     ] {
         let message = format!("can't read the queue stats from {url}");
         for (name, mut plugin) in applets() {
@@ -241,17 +275,28 @@ async fn an_unreadable_queue_is_an_error() {
 #[tokio::test]
 async fn a_bad_config_is_refused() {
     let url = "http://127.0.0.1:9/stats";
-    for config in [
-        Value::Null,
-        json!({ "url": "ftp://example.com" }),
-        json!({ "url": url, "warn_ta": 5 }),
-        json!({ "url": url, "warn_at": "many" }),
+    let no_url = "set `url` to an http(s) URL";
+    let not_a_number = "`warn_at` must be a number";
+    for (config, message) in [
+        (Value::Null, no_url),
+        (json!("x"), "the config must be a mapping"),
+        (json!([1]), "the config must be a mapping"),
+        (json!({ "url": 5 }), no_url),
+        (json!({ "url": "ftp://example.com" }), no_url),
+        (
+            json!({ "url": url, "warn_ta": 5, "color": 1 }),
+            "unknown settings: color, warn_ta",
+        ),
+        (json!({ "url": url, "warn_at": "many" }), not_a_number),
+        (json!({ "url": url, "warn_at": true }), not_a_number),
+        (json!({ "url": url, "warn_at": null }), not_a_number),
     ] {
         for (name, mut plugin) in applets() {
             let err = plugin.init(config.clone()).await.expect_err(name);
-            let err = format!("{err:#}");
-            assert!(err.ends_with("(code -32002)"), "{name}: {config}: {err}");
+            let want = format!("{message} (code -32002)");
+            assert_eq!(err.to_string(), want, "{name}: {config}");
         }
+        // Its messages are serde's, as for every built-in.
         let mut builtin = queue_builtin::Queue::default();
         assert!(builtin.init(config).await.is_err());
     }

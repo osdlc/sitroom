@@ -34,9 +34,9 @@ impl Default for Config {
 #[derive(Deserialize)]
 struct Stats {
     at: i64,
-    waiting: i64,
-    workers: i64,
-    p99_ms: i64,
+    waiting: f64,
+    workers: f64,
+    p99_ms: f64,
 }
 
 /// Shows a job queue's length, workers and p99 latency.
@@ -77,7 +77,7 @@ impl Module for Queue {
 }
 
 fn view(stats: &Stats, warn_at: f64) -> View {
-    let stat = |label: &str, value: i64, unit: Option<&str>| Widget::Stat {
+    let stat = |label: &str, value: f64, unit: Option<&str>| Widget::Stat {
         label: label.into(),
         value: value.to_string(),
         unit: unit.map(Into::into),
@@ -91,7 +91,7 @@ fn view(stats: &Stats, warn_at: f64) -> View {
         p99_ms,
     } = *stats;
     View {
-        status: if waiting as f64 > warn_at {
+        status: if waiting > warn_at {
             Status::Warn
         } else {
             Status::Ok
@@ -120,7 +120,7 @@ fn view(stats: &Stats, warn_at: f64) -> View {
                     format: Default::default(),
                     series: vec![SeriesData {
                         name: "waiting".into(),
-                        points: vec![(at, waiting as f64)],
+                        points: vec![(at, waiting)],
                         tone: None,
                     }],
                 },
@@ -133,9 +133,9 @@ fn view(stats: &Stats, warn_at: f64) -> View {
 pub fn catalog() -> CatalogEntry {
     let demo = Stats {
         at: 1_793_000_000_000,
-        waiting: 14,
-        workers: 4,
-        p99_ms: 182,
+        waiting: 14.0,
+        workers: 4.0,
+        p99_ms: 182.0,
     };
     CatalogEntry {
         description: "A job queue's length, workers and p99 latency.".into(),

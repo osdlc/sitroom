@@ -12,11 +12,16 @@ from sitroom_plugin import config_error, live_series, serve, upstream_error, wit
 config = {"url": "", "warn_at": 100}
 
 
+def is_number(value):
+    # True and False are ints in Python.
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
 def init(user):
     config.update(with_defaults(user, config))
     if not str(config["url"]).startswith(("http://", "https://")):
         raise config_error("set `url` to an http(s) URL")
-    if not isinstance(config["warn_at"], (int, float)):
+    if not is_number(config["warn_at"]):
         raise config_error("`warn_at` must be a number")
 
 
@@ -25,7 +30,7 @@ def fetch():
         with urllib.request.urlopen(config["url"], timeout=10) as response:
             stats = json.load(response)
         numbers = [stats[key] for key in ("at", "waiting", "workers", "p99_ms")]
-        if not all(isinstance(n, (int, float)) for n in numbers):
+        if not all(is_number(n) for n in numbers):
             raise ValueError("a number is missing")
         return numbers
     except (OSError, ValueError, KeyError, TypeError) as err:

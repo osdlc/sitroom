@@ -19,12 +19,12 @@ over time, and says so when the queue can't be read. Its data is a URL that retu
 |---|---|---|---|---|
 | [declarative-http](declarative-http/) | 1 | 15 of config | nothing | The numbers, with no code. No chart, and no yellow. |
 | [declarative-file](declarative-file/) | 1 | 23 | sh, curl, jq, and cron or a timer | The whole view. Something else has to run the script. |
-| [applet-sh](applet-sh/) | 2 | 55 | sh, curl, jq | The host runs it, on its own schedule, with settings and error codes |
-| [applet-ruby](applet-ruby/) | 2 | 69 | Ruby | A real language; no packages |
-| [applet-go](applet-go/) | 2 | 131 | Go to build, then nothing | One compiled program; no packages |
+| [applet-sh](applet-sh/) | 2 | 57 | sh, curl, jq | The host runs it, on its own schedule, with settings and error codes |
+| [applet-ruby](applet-ruby/) | 2 | 70 | Ruby | A real language; no packages |
+| [applet-go](applet-go/) | 2 | 151 | Go to build, then nothing | One compiled program; no packages |
 | [applet-ts](applet-ts/) | 2, with the SDK | 50 | Node 24 or Bun | The SDK runs the protocol, and types check the view as you write |
-| [applet-py](applet-py/) | 2, with the SDK | 55 | Python 3.9 | The same, in the language that takes the least memory of the two |
-| [applet-rust](applet-rust/) | 2, with `sitroom-contract` | 190 | Rust to build, then nothing | A view that breaks the contract doesn't compile |
+| [applet-py](applet-py/) | 2, with the SDK | 57 | Python 3.9 | The same, in the language that takes the least memory of the two |
+| [applet-rust](applet-rust/) | 2, with `sitroom-contract` | 207 | Rust to build, then nothing | A view that breaks the contract doesn't compile |
 | [builtin-rust](builtin-rust/) | Built-in module | 121 | a change to sitroom | No process at all. Internal: no stability promise. |
 
 Lines leave out blanks, comments, the SDK file and `sitroom-plugin.yaml`. There is no level 3 version:
@@ -54,6 +54,7 @@ sitroom plugin-check --plugin-config '{"url":"http://127.0.0.1:8099/stats"}' -- 
 ## They stay the same
 
 [`applet-rust/tests/same_view.rs`](applet-rust/tests/same_view.rs) runs every version against the same
-stats and checks that they show the same view, turn yellow at the same point, and fail with the same
-message: `cargo test -p queue-applet`. The `declarative-http` version is checked to be the others' row
+stats and checks that they show the same view, turn yellow at the same point, and say the same when
+the queue can't be read: `cargo test -p queue-applet`. The applets also refuse bad settings with the same
+messages; the built-in's come from serde, as every built-in's do. The `declarative-http` version is checked to be the others' row
 of numbers.
