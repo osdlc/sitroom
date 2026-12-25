@@ -33,7 +33,7 @@ impl Default for Config {
 
 #[derive(Deserialize)]
 struct Stats {
-    at: i64,
+    at: f64,
     waiting: f64,
     workers: f64,
     p99_ms: f64,
@@ -120,7 +120,7 @@ fn view(stats: &Stats, warn_at: f64) -> View {
                     format: Default::default(),
                     series: vec![SeriesData {
                         name: "waiting".into(),
-                        points: vec![(at, waiting)],
+                        points: vec![(at as i64, waiting)],
                         tone: None,
                     }],
                 },
@@ -132,7 +132,7 @@ fn view(stats: &Stats, warn_at: f64) -> View {
 /// Catalog entry for this module. The demo goes through the code `render` uses.
 pub fn catalog() -> CatalogEntry {
     let demo = Stats {
-        at: 1_793_000_000_000,
+        at: 1_793_000_000_000.0,
         waiting: 14.0,
         workers: 4.0,
         p99_ms: 182.0,

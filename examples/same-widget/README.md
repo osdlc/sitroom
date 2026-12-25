@@ -18,8 +18,8 @@ over time, and says so when the queue can't be read. Its data is a URL that retu
 | Version | Level | Lines | Needs | What it adds |
 |---|---|---|---|---|
 | [declarative-http](declarative-http/) | 1 | 15 of config | nothing | The numbers, with no code. No chart, and no yellow. |
-| [declarative-file](declarative-file/) | 1 | 23 | sh, curl, jq, and cron or a timer | The whole view. Something else has to run the script. |
-| [applet-sh](applet-sh/) | 2 | 57 | sh, curl, jq | The host runs it, on its own schedule, with settings and error codes |
+| [declarative-file](declarative-file/) | 1 | 24 | sh, curl, jq, and cron or a timer | The whole view. Something else has to run the script. |
+| [applet-sh](applet-sh/) | 2 | 58 | sh, curl, jq | The host runs it, on its own schedule, with settings and error codes |
 | [applet-ruby](applet-ruby/) | 2 | 70 | Ruby | A real language; no packages |
 | [applet-go](applet-go/) | 2 | 151 | Go to build, then nothing | One compiled program; no packages |
 | [applet-ts](applet-ts/) | 2, with the SDK | 50 | Node 24 or Bun | The SDK runs the protocol, and types check the view as you write |
