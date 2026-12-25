@@ -3,9 +3,13 @@
 # shared-dependency cluster, clean build time and incremental build time.
 # Results go to bench/results/build.tsv (name, value) and to stdout.
 #
-#   bench/build.sh [sizes] [clean] [incremental] [clean-sccache]
+#   bench/build.sh [bundles] [modules] [sizes] [clean] [incremental] [clean-sccache]
 #
-# With no part named it runs sizes, clean and incremental. Run it on a quiet
+# bundles is the size with no modules, each bundle alone and every module;
+# modules is the size of each module alone. bench/check-size.sh holds both to
+# a budget. BENCH_OUT names another results file.
+#
+# With no part named it runs all but clean-sccache. Run it on a quiet
 # machine: build times move a lot with other load. The clean builds use their
 # own target dir (target/bench-clean), removed after, and no compiler cache.
 # clean-sccache times the same clean builds through sccache, for comparison;
@@ -13,12 +17,12 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-out=bench/results/build.tsv
-mkdir -p bench/results
+out=${BENCH_OUT:-bench/results/build.tsv}
+mkdir -p "$(dirname "$out")"
 parts=("$@")
 # A full run starts the file again; a run of some parts adds to it.
 if [[ ${#parts[@]} -eq 0 ]]; then
-    parts=(sizes clean incremental)
+    parts=(bundles modules sizes clean incremental)
     : >"$out"
 fi
 # Where the sizes are read from: cargo's target dir, honouring the user's own.
@@ -26,6 +30,7 @@ target=${CARGO_TARGET_DIR:-target}
 
 # The eight benchmark widgets, and the ones that pull in the HTTP stack
 # (reqwest, rustls, hyper).
+bundles=(system dev ops fun agents personal)
 widgets=(clock textfile git docker hackernews weather feedreader battery)
 http=(hackernews weather feedreader)
 # Every module feature, read from crates/cli/Cargo.toml.
@@ -35,7 +40,8 @@ now() { perl -MTime::HiRes=time -e 'printf "%.3f\n", time'; }
 record() {
     printf '%s\t%s\n' "$1" "$2" | tee -a "$out"
 }
-size_of() { stat -f %z "$1" 2>/dev/null || stat -c %s "$1"; }
+# GNU stat first: its -f means something else and prints before it fails.
+size_of() { stat -c %s "$1" 2>/dev/null || stat -f %z "$1"; }
 join() { local IFS=,; echo "$*"; }
 
 # Size of the small-profile binary with exactly these module features.
@@ -62,9 +68,23 @@ timed() {
 record "run.date" "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 record "run.load" "$(sysctl -n vm.loadavg 2>/dev/null || cat /proc/loadavg)"
 record "run.rustc" "$(rustc --version)"
+record "run.commit" "$(git rev-parse HEAD)$(git diff --quiet HEAD -- . ':!bench' || echo ' with changes')"
+record "run.os" "$(uname -mrs)"
+record "run.cpu" "$(sysctl -n machdep.cpu.brand_string 2>/dev/null || sed -n 's/^model name.*: //p' /proc/cpuinfo | head -1)"
+# With SITROOM_SKIP_UI_BUILD=1 the binary holds a placeholder for the web view.
+record "run.web-ui" "$([[ ${SITROOM_SKIP_UI_BUILD:-} == 1 ]] && echo placeholder || echo built)"
 
 for part in "${parts[@]}"; do
     case $part in
+    bundles)
+        size bundle.none ""
+        for b in "${bundles[@]}"; do size "bundle.$b" "bundle-$b"; done
+        size bundle.all "$(join $all_modules)"
+        ;;
+    modules)
+        # MODULES="clock git" measures only those.
+        for m in ${MODULES:-${all_modules//module-/}}; do size "module.$m" "module-$m"; done
+        ;;
     sizes)
         size none ""
         for w in "${widgets[@]}"; do
@@ -125,7 +145,7 @@ for part in "${parts[@]}"; do
         done
         ;;
     *)
-        echo "unknown part $part (sizes, clean, incremental, clean-sccache)" >&2
+        echo "unknown part $part (bundles, modules, sizes, clean, incremental, clean-sccache)" >&2
         exit 1
         ;;
     esac

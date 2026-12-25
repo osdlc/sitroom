@@ -65,41 +65,51 @@ each module alone, with warnings as errors. For no modules and for each bundle i
 tests of the `sitroom` and `sitroom-modules` crates. Run it after changing a bundle
 (`scripts/check-features.sh --bundles` skips the per-module builds).
 
-Binary size, `--profile small` on macOS arm64:
+Binary size, `--profile small` on x86-64 Linux, without the web view's files (the
+[recorded run](../bench/README.md#the-recorded-run)):
 
-| Build | Size |
-|---|---|
-| every bundle (default) | 7.6 MB (7,562,432 bytes) |
-| `bundle-system` only | 3.5 MB (3,542,688 bytes) |
-| no bundles | 3.3 MB (3,339,184 bytes) |
+| Build | Size | Over no bundles |
+|---|---|---|
+| every bundle (default) | 12.0 MB (12,041,704 bytes) | 2.6 MB |
+| `bundle-fun` only | 10.4 MB (10,400,736 bytes) | 918 KB |
+| `bundle-personal` only | 10.4 MB (10,355,000 bytes) | 872 KB |
+| `bundle-system` only | 10.2 MB (10,227,888 bytes) | 745 KB |
+| `bundle-agents` only | 10.0 MB (9,991,176 bytes) | 508 KB |
+| `bundle-ops` only | 9.9 MB (9,940,664 bytes) | 458 KB |
+| `bundle-dev` only | 9.9 MB (9,882,920 bytes) | 400 KB |
+| no bundles | 9.5 MB (9,482,728 bytes) | |
 
-Each bundle alone, and the same builds for Windows: [windows.md](windows.md#size).
+Most of the binary is there with no modules at all. One module alone adds 16 KB (`memory`) to
+559 KB (`calendar`); one that calls a web API typically adds 230 to 310 KB. Every module's size is
+in [`bench/results/build.tsv`](../bench/results/build.tsv). CI fails when a build outgrows its
+[budget](../bench/README.md#size-budget).
 
-Most of the gap between "every bundle" and "system only" is reqwest and its TLS stack, which
-only the web-API modules (jira, linear, forgejo, copilot, cursor, antigravity, hackernews,
-feedreader, weather, ipinfo, pihole, transmission, subreddit, crypto, calendar and the like)
-pull in.
+macOS and Windows sizes, from an older and smaller version: [windows.md](windows.md#size).
 
 ## Built in or plugin?
 
 The rule comes from measuring the eight benchmark widgets three ways (built in, TypeScript plugin,
-Python plugin); `bench/` has the harness.
+Python plugin). `bench/` has the harness and one
+[recorded run](../bench/README.md#the-recorded-run), which the numbers below quote unless they say
+otherwise.
 
 1. **Build a widget in when it needs no account:** local data, a command on the machine, or a
-   public API with no key. Built in is the cheapest on every measure: +0 to 200 KB of binary,
-   under 5 MB of extra memory, no startup cost, and the same CPU or less.
+   public API with no key. Built in is the cheapest on memory and startup: 26 to 284 KB of binary
+   for each of the eight, 1 to 6 MB of extra memory and under 3 ms to start. CPU is close to a Python
+   plugin's, and most of it is the command the widget runs, if it runs one.
 2. **A new heavy dependency is the exception.** If a widget needs a dependency over about 500 KB
    that the binary doesn't have yet, build it in only when at least three built-in widgets would
    use it. Until then, ship it as a plugin.
 3. **Ship a widget as a plugin when** it needs an account or token and nobody has run it live
    (marked "untested live"), few people will use it, it depends on one company's fast-changing
    API, it needs a library from another language, or someone outside this repository writes it.
-   Write it in **Python** when it runs all the time (4 to 20 MB per process); a Node plugin takes
-   45 to 140 MB.
+   Write it in **Python** when it runs all the time (15 to 27 MB per process); a Node plugin takes
+   80 to 129 MB.
 4. **Compile time is not a reason to keep a widget out:** rebuilding after touching a module
    takes a few seconds.
 5. **WASM is not worth it yet.** Most widgets need subprocesses or networking, which WASI
-   doesn't give them, and embedding wasmtime adds 1 to 6 MB. It may be used later to sandbox
+   doesn't give them, and embedding wasmtime adds 1 to 6 MB (an earlier
+   measurement, not in the recorded run). It may be used later to sandbox
    untrusted third-party plugins.
 
 ## Adding a module to a bundle

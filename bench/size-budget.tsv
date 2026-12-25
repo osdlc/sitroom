@@ -1,0 +1,67 @@
+# The most bytes the small-profile binary may have, checked by bench/check-size.sh
+# on x86-64 Linux. bundle.* is with that bundle alone (none: no modules; all:
+# every module) and has 300 KB of room over the size measured on 2026-12-25;
+# module.* is with that module alone and has 100 KB. bench/README.md says how
+# to change one.
+bundle.none	9790000
+bundle.system	10530000
+bundle.dev	10190000
+bundle.ops	10250000
+bundle.fun	10710000
+bundle.agents	10300000
+bundle.personal	10660000
+bundle.all	12350000
+module.cpu	9630000
+module.disk	9620000
+module.uptime	9660000
+module.cmdrunner	9620000
+module.screensaver	9650000
+module.linear	9850000
+module.clock	9840000
+module.devto	9840000
+module.codex	9680000
+module.gemini	9640000
+module.docker	9640000
+module.transmission	9860000
+module.calendar	10150000
+module.taskwarrior	9920000
+module.memory	9600000
+module.processes	9670000
+module.textfile	9610000
+module.security	9630000
+module.github-prs	9640000
+module.forgejo	9860000
+module.hackernews	9820000
+module.mempool	9850000
+module.copilot	9830000
+module.opencode	9660000
+module.kubernetes	9680000
+module.weather	9870000
+module.org-agenda	9900000
+module.sdlc	9910000
+module.gpu	9630000
+module.process	9670000
+module.note	9610000
+module.http	9860000
+module.github-issues	9640000
+module.git	9630000
+module.feedreader	9710000
+module.crypto	9830000
+module.cursor	9840000
+module.pi	9650000
+module.ipinfo	9820000
+module.todo	9880000
+module.markdown-tasks	9900000
+module.network	9620000
+module.log	9620000
+module.battery	9630000
+module.file	9740000
+module.jira	9860000
+module.demo	9650000
+module.subreddit	9900000
+module.scores	9870000
+module.antigravity	9650000
+module.cswap	9630000
+module.pihole	9860000
+module.lunar	9850000
+module.todo-txt	9890000

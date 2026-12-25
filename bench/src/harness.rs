@@ -791,10 +791,24 @@ fn machine() -> Value {
             .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
             .unwrap_or_default()
     };
+    // macOS answers through sysctl, Linux through /proc.
+    let read = |path: &str| std::fs::read_to_string(path).unwrap_or_default();
+    let or = |first: String, second: String| if first.is_empty() { second } else { first };
+    let model = read("/proc/cpuinfo")
+        .lines()
+        .find_map(|l| l.strip_prefix("model name")?.split_once(": "))
+        .map(|(_, name)| name.to_string())
+        .unwrap_or_default();
     json!({
         "uname": run("uname", &["-mrs"]),
-        "cpu": run("sysctl", &["-n", "machdep.cpu.brand_string"]),
-        "load": run("sysctl", &["-n", "vm.loadavg"]),
+        "cpu": or(run("sysctl", &["-n", "machdep.cpu.brand_string"]), model),
+        "cores": std::thread::available_parallelism().map_or(0, |n| n.get()),
+        "load": or(
+            run("sysctl", &["-n", "vm.loadavg"]),
+            read("/proc/loadavg").trim().to_string(),
+        ),
+        "commit": run("git", &["rev-parse", "HEAD"]),
+        "rustc": run("rustc", &["--version"]),
         "node": run("node", &["--version"]),
         "python": run("python3", &["--version"]),
         "wasmtime": run("wasmtime", &["--version"]),
