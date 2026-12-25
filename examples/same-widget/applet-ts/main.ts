@@ -12,7 +12,7 @@ async function fetchStats(): Promise<Record<"at" | "waiting" | "workers" | "p99_
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const stats = await response.json();
     const numbers = [stats.waiting, stats.workers, stats.p99_ms];
-    if (!Number.isInteger(stats.at) || !numbers.every(Number.isFinite)) {
+    if (!Number.isInteger(stats.at) || Math.abs(stats.at) >= 9e15 || !numbers.every(Number.isFinite)) {
       throw new Error("a number is missing or wrong");
     }
     return stats;

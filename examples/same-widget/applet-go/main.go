@@ -95,7 +95,8 @@ func fetch() (s stats, err error) {
 	if err = json.NewDecoder(resp.Body).Decode(&s); err != nil {
 		return s, err
 	}
-	if s.At == nil || s.Waiting == nil || s.Workers == nil || s.P99 == nil || *s.At != math.Trunc(*s.At) {
+	if s.At == nil || s.Waiting == nil || s.Workers == nil || s.P99 == nil ||
+		*s.At != math.Trunc(*s.At) || math.Abs(*s.At) >= 9e15 {
 		return s, fmt.Errorf("a number is missing or wrong")
 	}
 	return s, nil

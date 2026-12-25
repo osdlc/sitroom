@@ -31,10 +31,10 @@ def fetch():
         with urllib.request.urlopen(config["url"], timeout=10) as response:
             stats = json.load(response)
         numbers = [stats[key] for key in ("at", "waiting", "workers", "p99_ms")]
-        if not all(is_number(n) and math.isfinite(n) for n in numbers) or numbers[0] % 1:
+        if not all(is_number(n) and math.isfinite(n) for n in numbers) or numbers[0] % 1 or abs(numbers[0]) >= 9e15:
             raise ValueError("a number is missing or wrong")
         return [int(n) if n == int(n) else n for n in numbers]  # 14.0 as 14
-    except (OSError, ValueError, KeyError, TypeError) as err:
+    except (OSError, ValueError, KeyError, TypeError, OverflowError) as err:
         print(repr(err), file=sys.stderr)  # sitroom's log
         raise upstream_error(f"can't read the queue stats from {config['url']}") from err
 

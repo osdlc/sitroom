@@ -112,7 +112,10 @@ impl Queue {
             .error_for_status()?
             .json()
             .context("not queue stats")?;
-        ensure!(stats.at.fract() == 0.0, "`at` is not whole milliseconds");
+        ensure!(
+            stats.at.fract() == 0.0 && stats.at.abs() < 9e15,
+            "`at` is not a time in whole milliseconds"
+        );
         Ok(stats)
     }
 
