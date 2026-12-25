@@ -24,8 +24,8 @@ Each file names its own machine and commit.
 
 Memory is resident memory, so what processes share is counted once for each. Expect other numbers on
 other machines: earlier macOS figures were 4 to 20 MB for a Python plugin and 45 to 140 MB for Node,
-where this run has 15 to 27 MB and 80 to 129 MB. A new run replaces the files; run it from a clean
-checkout, and update the numbers in [docs/modules.md](../docs/modules.md) with it.
+where this run has 14 to 27 MB and 80 to 129 MB (`rss_kb`, in units of 1,024 KB). A new run replaces
+the files; run it from a clean checkout, and update the numbers in [docs/modules.md](../docs/modules.md) with it.
 
 ## Runtime: startup, render, memory, CPU
 
@@ -89,8 +89,10 @@ that calls a web API, and a module has 100 KB. The budgets are for x86-64 Linux.
 
 When the check fails, look at what grew first: a new dependency is the usual cause, and
 [docs/modules.md](../docs/modules.md#built-in-or-plugin) says when one is worth it. If the growth is
-right, raise the line in the same pull request and say why. A new module needs a `module.<id>` line. A
+right, raise the line in the same pull request and say why. A new module needs a `module.<id>` line
+and a new bundle a `bundle.<id>` line; the check fails without them, before it builds anything. A
 compiler update can move every size, and then the budgets are measured again.
+`bench/check-size-test.sh` tests the check itself.
 
 ## Many tiles at once
 

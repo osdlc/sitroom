@@ -30,10 +30,10 @@ target=${CARGO_TARGET_DIR:-target}
 
 # The eight benchmark widgets, and the ones that pull in the HTTP stack
 # (reqwest, rustls, hyper).
-bundles=(system dev ops fun agents personal)
 widgets=(clock textfile git docker hackernews weather feedreader battery)
 http=(hackernews weather feedreader)
-# Every module feature, read from crates/cli/Cargo.toml.
+# Every bundle and module feature, read from crates/cli/Cargo.toml.
+bundles=$(sed -n 's/^bundle-\([a-z0-9-]*\) = .*/\1/p' crates/cli/Cargo.toml)
 all_modules=$(sed -n 's/^\(module-[a-z0-9-]*\) = .*/\1/p' crates/cli/Cargo.toml)
 
 now() { perl -MTime::HiRes=time -e 'printf "%.3f\n", time'; }
@@ -46,13 +46,17 @@ join() { local IFS=,; echo "$*"; }
 
 # Size of the small-profile binary with exactly these module features.
 size() {
-    local name=$1 features=$2
+    local name=$1 features=$2 bin=$target/small/sitroom bytes
+    # Removed first, so a build that lands elsewhere (CARGO_BUILD_TARGET, a
+    # target-dir in cargo's config) stops the run instead of reading an old file.
+    rm -f "$bin"
     if [[ -z $features ]]; then
         cargo build --quiet --profile small -p sitroom --no-default-features
     else
         cargo build --quiet --profile small -p sitroom --no-default-features --features "$features"
     fi
-    record "size.$name" "$(size_of "$target/small/sitroom")"
+    bytes=$(size_of "$bin") # on its own line: set -e misses a failure inside an argument
+    record "size.$name" "$bytes"
 }
 
 # Seconds for one cargo build.
@@ -78,7 +82,7 @@ for part in "${parts[@]}"; do
     case $part in
     bundles)
         size bundle.none ""
-        for b in "${bundles[@]}"; do size "bundle.$b" "bundle-$b"; done
+        for b in $bundles; do size "bundle.$b" "bundle-$b"; done
         size bundle.all "$(join $all_modules)"
         ;;
     modules)

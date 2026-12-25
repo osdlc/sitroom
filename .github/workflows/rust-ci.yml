@@ -152,6 +152,9 @@ jobs:
         with:
           workspace: .
 
+      - name: The size check fails when it should
+        run: bench/check-size-test.sh
+
       - name: Binary size is within budget
         run: bench/check-size.sh
 

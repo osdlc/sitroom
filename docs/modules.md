@@ -80,7 +80,7 @@ Binary size, `--profile small` on x86-64 Linux, without the web view's files (th
 | no bundles | 9.5 MB (9,482,728 bytes) | |
 
 Most of the binary is there with no modules at all. One module alone adds 16 KB (`memory`) to
-559 KB (`calendar`); one that calls a web API typically adds 230 to 310 KB. Every module's size is
+559 KB (`calendar`); one that calls a web API typically adds 230 to 320 KB. Every module's size is
 in [`bench/results/build.tsv`](../bench/results/build.tsv). CI fails when a build outgrows its
 [budget](../bench/README.md#size-budget).
 
@@ -103,8 +103,8 @@ otherwise.
 3. **Ship a widget as a plugin when** it needs an account or token and nobody has run it live
    (marked "untested live"), few people will use it, it depends on one company's fast-changing
    API, it needs a library from another language, or someone outside this repository writes it.
-   Write it in **Python** when it runs all the time (15 to 27 MB per process); a Node plugin takes
-   80 to 129 MB.
+   Write it in **Python** when it runs all the time (14 to 27 MB per process, and more while a
+   command it started runs: `git` peaked at 40 MB); a Node plugin takes 80 to 129 MB.
 4. **Compile time is not a reason to keep a widget out:** rebuilding after touching a module
    takes a few seconds.
 5. **WASM is not worth it yet.** Most widgets need subprocesses or networking, which WASI
