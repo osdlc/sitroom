@@ -1,0 +1,77 @@
+{
+  "machine": {
+    "uname": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "cores": 4,
+    "load": "1.01 1.05 1.76 2/265 1996",
+    "commit": "1731846112bcd4db23ed82c9f0c03f713a49a511",
+    "rustc": "rustc 1.98.0 (88d9e12ae 2026-08-18)",
+    "python": "3.13.18"
+  },
+  "seconds": 60,
+  "rows": [
+    {
+      "tiles": 0,
+      "mix": "mixed",
+      "plugins": 0,
+      "host_cpu_percent": 0.0,
+      "host_rss_mb": 13.4,
+      "plugins_cpu_percent": 0,
+      "plugins_rss_mb": 0
+    },
+    {
+      "tiles": 50,
+      "mix": "mixed",
+      "plugins": 10,
+      "host_cpu_percent": 0.22,
+      "host_rss_mb": 17.6,
+      "plugins_cpu_percent": 0.0,
+      "plugins_rss_mb": 162.1
+    },
+    {
+      "tiles": 50,
+      "mix": "builtins",
+      "plugins": 0,
+      "host_cpu_percent": 0.17,
+      "host_rss_mb": 17.2,
+      "plugins_cpu_percent": 0,
+      "plugins_rss_mb": 0
+    },
+    {
+      "tiles": 50,
+      "mix": "plugins",
+      "plugins": 50,
+      "host_cpu_percent": 0.08,
+      "host_rss_mb": 15.5,
+      "plugins_cpu_percent": 0.23,
+      "plugins_rss_mb": 810.5
+    },
+    {
+      "tiles": 100,
+      "mix": "mixed",
+      "plugins": 20,
+      "host_cpu_percent": 0.35,
+      "host_rss_mb": 18.4,
+      "plugins_cpu_percent": 0.02,
+      "plugins_rss_mb": 324.1
+    },
+    {
+      "tiles": 100,
+      "mix": "builtins",
+      "plugins": 0,
+      "host_cpu_percent": 0.3,
+      "host_rss_mb": 17.6,
+      "plugins_cpu_percent": 0,
+      "plugins_rss_mb": 0
+    },
+    {
+      "tiles": 100,
+      "mix": "plugins",
+      "plugins": 100,
+      "host_cpu_percent": 0.12,
+      "host_rss_mb": 16.6,
+      "plugins_cpu_percent": 0.3,
+      "plugins_rss_mb": 1621.3
+    }
+  ]
+}

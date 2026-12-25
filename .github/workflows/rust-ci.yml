@@ -140,6 +140,31 @@ jobs:
       - name: Cargo.lock is unchanged
         run: git diff --exit-code -- Cargo.lock
 
+  # Fails when the small-profile binary outgrows bench/size-budget.tsv: with no
+  # modules, with each bundle and with every module. Each module alone is a
+  # local run (bench/check-size.sh modules): over 50 builds.
+  size:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: osdlc/osdlc/.github/actions/rust-toolchain@6b2984f60ebb6014b0ccf76e833817089528f381 # as `core`
+        with:
+          workspace: .
+
+      - uses: osdlc/osdlc/.github/actions/rust-build-cache@6b2984f60ebb6014b0ccf76e833817089528f381 # as `core`
+        with:
+          workspace: .
+
+      - name: The size check fails when it should
+        run: bench/check-size-test.sh
+
+      - name: Binary size is within budget
+        run: bench/check-size.sh
+
   # Runs the web tests and build, and checks that every file generated from the
   # Rust contract (the web view's types and themes, both SDKs' types) is
   # current.
@@ -208,7 +233,7 @@ jobs:
   # run superseded by a newer push is cancelled, and should not report a
   # failure; a job that fails or times out still fails it.
   rust:
-    needs: [core, native, features, web]
+    needs: [core, native, features, size, web]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 2

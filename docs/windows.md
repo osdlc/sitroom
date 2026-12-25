@@ -27,7 +27,8 @@ The binary is `target/x86_64-pc-windows-msvc/small/sitroom.exe`. `cargo xwin cli
 
 ## Size
 
-`--profile small`, the same commit, macOS arm64 vs Windows x86_64 (MSVC):
+`--profile small`, the same commit, macOS arm64 vs Windows x86_64 (MSVC). Both were measured on an
+older version; [modules.md](modules.md#choosing-what-goes-in-the-binary) has newer sizes, for Linux:
 
 | Build | macOS arm64 | Windows x86_64 | Windows vs macOS |
 |---|---|---|---|

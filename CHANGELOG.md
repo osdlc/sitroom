@@ -60,6 +60,9 @@ released on their own; they record the stages the project was built in.
 - **No more moving the old folders.** 0.9.0 moved `~/.config/dashboard` and the data folder to
   `sitroom/` on first run. That is gone: sitroom keeps no code for names or formats it no
   longer uses. Move them yourself if you skipped 0.9.0.
+- **Recorded benchmarks and a size limit.** `bench/results/` has one full run, with its machine and
+  commit, and the docs quote it. CI fails when the binary outgrows `bench/size-budget.tsv`, and
+  `bench/scale.py` measures 50 and 100 tiles at once.
 
 ## 0.9.0
 
