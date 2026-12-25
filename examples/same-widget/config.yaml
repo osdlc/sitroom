@@ -1,0 +1,38 @@
+# Every version that runs without changing sitroom, side by side. From the
+# repository root, in two terminals:
+#
+#   python3 examples/same-widget/server.py
+#   cargo build --release -p queue-applet
+#   cargo run -p sitroom -- --config examples/same-widget/config.yaml tui
+#
+# The applets need sh, curl, jq, go, ruby, node 24 and python3; remove the ones
+# you don't have. declarative-file isn't here: a script outside sitroom
+# writes its file (see declarative-file/README.md).
+modules:
+  http:
+    builtin: http
+    refresh: 5s
+    config:
+      url: &url http://127.0.0.1:8099/stats
+      name: Queue
+      fields:
+        - { label: Waiting, pointer: /waiting }
+        - { label: Workers, pointer: /workers }
+        - { label: p99, pointer: /p99_ms, unit: ms }
+  sh: { plugin: [sh, applet-sh/queue.sh], config: { url: *url } }
+  go: { plugin: [go, run, applet-go/main.go], config: { url: *url } }
+  ruby: { plugin: [ruby, applet-ruby/queue.rb], config: { url: *url } }
+  ts: { plugin: [node, applet-ts/main.ts], config: { url: *url } }
+  py: { plugin: [python3, applet-py/main.py], config: { url: *url } }
+  rust: { plugin: [../../target/release/queue-applet], config: { url: *url } }
+
+screens:
+  - name: same widget
+    tiles:
+      - { module: http, size: medium }
+      - { module: sh, size: medium }
+      - { module: go, size: medium }
+      - { module: ruby, size: medium }
+      - { module: ts, size: medium }
+      - { module: py, size: medium }
+      - { module: rust, size: medium }

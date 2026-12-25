@@ -1,0 +1,27 @@
+[package]
+name = "queue-applet"
+description = "The same-widget example as an applet in Rust, with the sitroom-contract types"
+edition.workspace = true
+rust-version.workspace = true
+version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+anyhow = "1.0.104"
+reqwest = { version = "0.13.5", features = ["blocking", "json"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+sitroom-contract = { version = "0.9.0", path = "../../../crates/contract" }
+
+# For tests/same_view.rs, which runs every version of the widget.
+[dev-dependencies]
+queue-builtin = { path = "../builtin-rust" }
+serde-saphyr = { version = "2.0.0", default-features = false, features = ["deserialize"] }
+sitroom-core = { version = "0.9.0", path = "../../../crates/core" }
+sitroom-modules = { version = "0.9.0", path = "../../../crates/modules", default-features = false, features = ["module-file", "module-http"] }
+tokio = { version = "1.54.1", features = ["full"] }
+
+[lints]
+workspace = true
