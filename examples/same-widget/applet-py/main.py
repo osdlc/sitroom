@@ -32,7 +32,7 @@ def fetch():
         numbers = [stats[key] for key in ("at", "waiting", "workers", "p99_ms")]
         if not all(is_number(n) for n in numbers):
             raise ValueError("a number is missing")
-        return numbers
+        return [int(n) if n == int(n) else n for n in numbers]  # 14.0 as 14
     except (OSError, ValueError, KeyError, TypeError) as err:
         print(repr(err), file=sys.stderr)  # sitroom's log
         raise upstream_error(f"can't read the queue stats from {config['url']}") from err

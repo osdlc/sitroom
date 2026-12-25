@@ -192,33 +192,42 @@ async fn same_view() {
     }
 }
 
-/// Numbers show as they are, whole or not.
+/// A fraction is kept, and a whole number shows as one however the JSON
+/// writes it (Python's `json.dumps` writes a float as 182.0).
 #[tokio::test]
-async fn a_fraction_is_kept() {
-    let url = serve(
-        "200 OK",
-        r#"{"at":1793000000000,"waiting":14,"workers":4,"p99_ms":182.5}"#,
-    );
-    let want = "Waiting 14 · Workers 4 · p99 182.5 ms";
-    let mut http = declarative_config("declarative-http");
-    http["url"] = json!(url);
-    let mut modules: Vec<(&str, Box<dyn Module>, Value)> = vec![
-        ("http", sitroom_modules::builtin("http").unwrap(), http),
+async fn numbers_show_the_same() {
+    for (body, p99) in [
         (
-            "builtin-rust",
-            Box::new(queue_builtin::Queue::default()),
-            json!({ "url": url }),
+            r#"{"at":1793000000000,"waiting":14,"workers":4,"p99_ms":182.5}"#,
+            "182.5",
         ),
-    ];
-    for (name, plugin) in applets() {
-        modules.push((name, Box::new(plugin), json!({ "url": url })));
-    }
-    for (name, mut module, config) in modules {
-        module.init(config).await.unwrap();
-        assert_eq!(module.render().await.unwrap().summary, want, "{name}");
-    }
-    if have("curl") && have("jq") {
-        assert_eq!(file_view("fraction", &url, &[]).await.1.summary, want);
+        (
+            r#"{"at":1793000000000.0,"waiting":14.0,"workers":4,"p99_ms":1e3}"#,
+            "1000",
+        ),
+    ] {
+        let url = serve("200 OK", body);
+        let want = format!("Waiting 14 · Workers 4 · p99 {p99} ms");
+        let mut http = declarative_config("declarative-http");
+        http["url"] = json!(url);
+        let mut modules: Vec<(&str, Box<dyn Module>, Value)> = vec![
+            ("http", sitroom_modules::builtin("http").unwrap(), http),
+            (
+                "builtin-rust",
+                Box::new(queue_builtin::Queue::default()),
+                json!({ "url": url }),
+            ),
+        ];
+        for (name, plugin) in applets() {
+            modules.push((name, Box::new(plugin), json!({ "url": url })));
+        }
+        for (name, mut module, config) in modules {
+            module.init(config).await.unwrap();
+            assert_eq!(module.render().await.unwrap().summary, want, "{name}");
+        }
+        if have("curl") && have("jq") {
+            assert_eq!(file_view("numbers", &url, &[]).await.1.summary, want);
+        }
     }
 }
 
@@ -281,6 +290,7 @@ async fn a_bad_config_is_refused() {
         (Value::Null, no_url),
         (json!("x"), "the config must be a mapping"),
         (json!([1]), "the config must be a mapping"),
+        (json!(false), "the config must be a mapping"),
         (json!({ "url": 5 }), no_url),
         (json!({ "url": "ftp://example.com" }), no_url),
         (
@@ -292,6 +302,9 @@ async fn a_bad_config_is_refused() {
         (json!({ "url": url, "warn_at": null }), not_a_number),
     ] {
         for (name, mut plugin) in applets() {
+            if name == "applet-py" && config == json!(false) {
+                continue; // the Python SDK reads `false` as no config
+            }
             let err = plugin.init(config.clone()).await.expect_err(name);
             let want = format!("{message} (code -32002)");
             assert_eq!(err.to_string(), want, "{name}: {config}");

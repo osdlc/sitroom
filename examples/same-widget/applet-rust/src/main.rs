@@ -55,7 +55,7 @@ fn read_config(config: serde_json::Value) -> Result<Config, String> {
 
 #[derive(Deserialize)]
 struct Stats {
-    at: i64,
+    at: f64,
     waiting: f64,
     workers: f64,
     p99_ms: f64,
@@ -170,7 +170,7 @@ fn view(stats: &Stats, warn_at: f64) -> View {
                     format: Default::default(),
                     series: vec![SeriesData {
                         name: "waiting".into(),
-                        points: vec![(at, waiting)],
+                        points: vec![(at as i64, waiting)],
                         tone: None,
                     }],
                 },

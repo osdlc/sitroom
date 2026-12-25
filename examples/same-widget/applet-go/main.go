@@ -37,7 +37,7 @@ type settings struct {
 
 // Pointers, so a missing number is an error and not 0.
 type stats struct {
-	At      *int64   `json:"at"`
+	At      *float64 `json:"at"`
 	Waiting *float64 `json:"waiting"`
 	Workers *float64 `json:"workers"`
 	P99     *float64 `json:"p99_ms"`
@@ -125,7 +125,7 @@ func render() (any, *rpcError) {
 				object{"type": "stat", "label": "p99", "value": p99, "unit": "ms"},
 			}},
 			object{"type": "series", "id": "waiting", "label": "Waiting", "series": []any{
-				object{"name": "waiting", "points": []any{[]any{*s.At, *s.Waiting}}},
+				object{"name": "waiting", "points": []any{[]any{int64(*s.At), *s.Waiting}}},
 			}},
 		}},
 	}, nil

@@ -16,7 +16,7 @@ fail() { # id code message
 
 initialize() { # id request
     problem=$(printf '%s' "$2" | jq -r '
-        (.params.config // {}) as $c
+        (if .params.config == null then {} else .params.config end) as $c
         | if ($c | type) != "object" then "the config must be a mapping"
           elif $c | keys - ["url", "warn_at"] != [] then
             "unknown settings: \($c | keys - ["url", "warn_at"] | join(", "))"
@@ -38,6 +38,7 @@ initialize() { # id request
 render() { # id
     if view=$(curl -fsSL --max-time 10 -- "$url" | jq -ce --argjson warn_at "$warn_at" '
         if all(.at, .waiting, .workers, .p99_ms; type == "number") then . else error("not queue stats") end
+        | map_values(if type == "number" then . + 0 else . end) # 14.0 as 14
         | { status: (if .waiting > $warn_at then "warn" else "ok" end),
             summary: "Waiting \(.waiting) · Workers \(.workers) · p99 \(.p99_ms) ms",
             root: { type: "column", children: [

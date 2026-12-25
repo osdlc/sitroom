@@ -17,7 +17,7 @@ end
 $config = { "url" => "", "warn_at" => 100 }
 
 def start(params)
-  user = params["config"] || {}
+  user = params["config"].nil? ? {} : params["config"]
   raise RpcError.new(-32002, "the config must be a mapping") unless user.is_a?(Hash)
 
   unknown = user.keys - $config.keys
@@ -42,7 +42,7 @@ def fetch
   numbers = JSON.parse(response.body).values_at("at", "waiting", "workers", "p99_ms")
   raise "a number is missing" unless numbers.all?(Numeric)
 
-  numbers
+  numbers.map { |n| n == n.to_i ? n.to_i : n } # 14.0 as 14
 rescue StandardError => e
   warn e.message # sitroom's log
   raise RpcError.new(-32001, "can't read the queue stats from #{$config["url"]}")
