@@ -1,0 +1,19 @@
+# Level 1, declarative: the `http` built-in picks the numbers out of the JSON.
+#
+#   sitroom --config examples/same-widget/declarative-http/config.yaml tui
+modules:
+  queue:
+    builtin: http
+    refresh: 5s
+    config:
+      url: http://127.0.0.1:8099/stats
+      name: Queue
+      fields:
+        - { label: Waiting, pointer: /waiting }
+        - { label: Workers, pointer: /workers }
+        - { label: p99, pointer: /p99_ms, unit: ms }
+
+screens:
+  - name: queue
+    tiles:
+      - { module: queue, size: medium }

@@ -10,10 +10,9 @@ This is the contract between the host and a module. Built-in Rust modules implem
 the practical guide with every widget and the protocol as implemented.
 
 **Implemented vs planned.** Built today: poll-mode modules and plugins, every widget below,
-host-kept series history, `open_url` actions, the [catalog](#catalog) and plugin packages.
-Designed here but not built yet: push mode
-(the host rejects push plugins), running declared commands with approval, and the
-`run_command` action. The Rust types in `crates/contract` are the source of truth;
+host-kept series history, `open_url` actions, the [catalog](#catalog) and plugin packages. Some of
+what is designed here is not built: [api-levels.md](api-levels.md#not-built-yet) has the list, and
+what each way of adding a tile promises. The Rust types in `crates/contract` are the source of truth;
 `sitroom schema view` prints the current JSON Schema.
 
 **Every widget, by example:** [examples/blocks/](../examples/blocks/) has a view for each widget
@@ -318,7 +317,7 @@ instead, the same way in both views:
 - The fullscreen (double-click) view isn't fitted: it shows the whole view and scrolls.
 
 **How a module adapts.** Modules aren't told their tile's size: the same view goes to every
-renderer and screen (see "Not in v0.1"). So put what matters most first: the cut is always at the
+renderer and screen ([not built yet](api-levels.md#not-built-yet)). So put what matters most first: the cut is always at the
 bottom, the right of a row, and the end of a list. A typical tile leads with one or two stats or a
 gauge, then a graph or list, then detail. Give table columns a `priority` so a narrow tile keeps
 the useful ones (the kubernetes tile keeps pod, status and ready). Keep the `summary` short: it
@@ -348,11 +347,11 @@ No method lets a plugin run a command. Commands run only from a user action in a
 
 ### Lifecycle and failure handling
 
-1. Spawn, in the config file's folder → `initialize`. A failure or invalid manifest shows an error tile.
+1. Spawn, in the config file's folder → `initialize`. If it fails, or the manifest is invalid or names another major contract version, the module does not start and the settings screen shows why. It is tried again when the config changes or sitroom restarts.
 2. Poll mode: `view/render` every `interval_ms` (or the config's `refresh` override, never below `min_interval_ms`), never overlapping. Every request times out after 30 s.
-3. A render error or timeout keeps the last good view, marked stale, with an error status and message.
+3. A render error or timeout keeps the last good view, marked stale; the message goes to the log. Before the first good view, the tile shows the error.
 4. If the process exits, or a request fails or times out, the process is dropped and started again at the next refresh, so the refresh period is the backoff.
-5. On host exit or config change the process is killed. (`shutdown` → `exit` is planned.)
+5. On host exit or config change the process is killed. (`shutdown` → `exit` is [not built yet](api-levels.md#not-built-yet).)
 
 ### Errors
 
@@ -553,11 +552,3 @@ fails it (say, a link that isn't http or https) is left out of the catalog and l
 A built-in module adds its entry with a `catalog()` function next to the module, named in the
 `Builtin` entry of its bundle's `MODULES` list (see docs/modules.md). A test checks every built-in has one, with a description, tags
 and a demo view that passes `check_view`.
-
-## Not in v0.1
-
-- WASM plugins. The same types will be mirrored in a WIT file once the contract is stable.
-- Plugin-defined events or callbacks (clicks sent to the plugin).
-- Data passed between modules.
-- Per-size rendering (a different view for each size class). `view/render` has no size: a
-  module is fitted to its tile by the renderer, as above.

@@ -12,7 +12,7 @@ use async_trait::async_trait;
 use sitroom_contract::rpc::{
     HostInfo, InitializeParams, InitializeResult, LogLevel, LogParams, Message, Request, method,
 };
-use sitroom_contract::{CONTRACT_VERSION, Manifest, Refresh, View};
+use sitroom_contract::{CONTRACT_VERSION, Manifest, Refresh, View, same_major};
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader, Lines};
 use tokio::process::{Child, ChildStdin, ChildStdout, Command};
 
@@ -104,13 +104,14 @@ impl Plugin {
             },
             config: self.config.clone(),
         };
-        let result: InitializeResult = self
+        let result: serde_json::Value = self
             .call(method::INITIALIZE, Some(serde_json::to_value(params)?))
             .await?;
-        if result.manifest.refresh == Refresh::Push {
-            bail!("push-mode plugins are not supported yet");
+        let manifest = read_manifest(result);
+        if manifest.is_err() {
+            self.proc = None;
         }
-        Ok(result.manifest)
+        manifest
     }
 
     /// Send a request and wait for its response, with a timeout. Any failure
@@ -188,6 +189,23 @@ impl Plugin {
     }
 }
 
+/// The manifest in a reply to `initialize`. The version is read before the
+/// rest: another major version's manifest may not have this one's shape.
+fn read_manifest(result: serde_json::Value) -> Result<Manifest> {
+    if let Some(theirs) = result.pointer("/manifest/contract_version")
+        && let Some(theirs) = theirs.as_str()
+        && !same_major(theirs)
+    {
+        bail!("the plugin speaks contract {theirs}; this sitroom speaks {CONTRACT_VERSION}");
+    }
+    let InitializeResult { manifest } =
+        serde_json::from_value(result).context("bad initialize result")?;
+    if manifest.refresh == Refresh::Push {
+        bail!("push-mode plugins are not supported yet");
+    }
+    Ok(manifest)
+}
+
 #[async_trait]
 impl Module for Plugin {
     async fn init(&mut self, config: serde_json::Value) -> Result<Manifest> {
@@ -208,6 +226,46 @@ impl Module for Plugin {
 #[cfg(all(test, unix))]
 mod tests {
     use super::*;
+
+    /// A plugin whose manifest names this contract version.
+    fn speaking(version: &str) -> Plugin {
+        let reply = serde_json::json!({ "jsonrpc": "2.0", "id": 1, "result": { "manifest": {
+            "id": "t", "name": "T", "contract_version": version,
+            "refresh": { "mode": "poll", "interval_ms": 1000 },
+            "layout": { "size": "small" },
+        } } });
+        let script = format!("read -r _; echo '{reply}'; cat >/dev/null");
+        Plugin::new("t", vec!["sh".into(), "-c".into(), script])
+    }
+
+    /// Another major version is named even when its manifest has a shape this
+    /// one can't read.
+    #[test]
+    fn the_version_is_read_before_the_rest() {
+        let read = |manifest| read_manifest(serde_json::json!({ "manifest": manifest }));
+        for manifest in [
+            serde_json::json!({ "contract_version": "1.2", "schedule": "often" }),
+            serde_json::json!({ "contract_version": "1.2", "refresh": { "mode": "push" } }),
+        ] {
+            let err = read(manifest).unwrap_err().to_string();
+            assert!(err.starts_with("the plugin speaks contract 1.2"), "{err}");
+        }
+        let err = read(serde_json::json!({ "contract_version": "0.1" })).unwrap_err();
+        assert_eq!(err.to_string(), "bad initialize result");
+    }
+
+    #[tokio::test]
+    async fn refuses_another_major_contract_version() {
+        let mut plugin = speaking("1.0");
+        let err = plugin.init(serde_json::Value::Null).await.unwrap_err();
+        assert_eq!(
+            err.to_string(),
+            "the plugin speaks contract 1.0; this sitroom speaks 0.1"
+        );
+        assert!(plugin.proc.is_none(), "the process is stopped");
+        // A newer minor version only adds optional fields.
+        speaking("0.9").init(serde_json::Value::Null).await.unwrap();
+    }
 
     /// A plugin that fails is dropped with everything it started, not only
     /// its own process: here the `sh` exits at once and leaves a `sleep`.

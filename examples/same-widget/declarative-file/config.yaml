@@ -1,0 +1,13 @@
+# Level 1, declarative: the `file` built-in shows the view queue.sh writes.
+#
+#   examples/same-widget/declarative-file/queue.sh http://127.0.0.1:8099/stats /tmp/queue.json
+#   sitroom --config examples/same-widget/declarative-file/config.yaml tui
+modules:
+  queue:
+    builtin: file
+    config: { path: /tmp/queue.json, name: Queue, format: view }
+
+screens:
+  - name: queue
+    tiles:
+      - { module: queue, size: medium }

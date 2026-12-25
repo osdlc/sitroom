@@ -64,10 +64,17 @@ jobs:
       # and skip any whose interpreter is missing (Node 24 runs main.ts
       # directly). The setup fails instead, so their Node and Python runs are
       # never skipped. Bun is optional and not installed: the SDK example
-      # tests run the TypeScript examples under Node either way. Not checked on
-      # Windows, whose job never checked them.
+      # tests run the TypeScript examples under Node either way. The
+      # same-widget example's test skips a version whose tools are missing (Go,
+      # Ruby, curl, jq), so the setup checks those too. Not on Windows, whose
+      # job never checked them.
       node-version: '24'
-      setup: node --version && if [ "$RUNNER_OS" != Windows ]; then python3 --version; fi
+      # One line, as the workflow asks (`>-` folds it). The macOS image has no
+      # Go, so Homebrew installs it there.
+      setup: >-
+        node --version;
+        if [ "$RUNNER_OS" = macOS ] && ! command -v go; then HOMEBREW_NO_AUTO_UPDATE=1 brew install go; fi;
+        if [ "$RUNNER_OS" != Windows ]; then python3 --version; go version; ruby --version; curl --version; jq --version; fi
       # The web job builds the Vue app; the other jobs embed a placeholder page.
       env: |
         SITROOM_SKIP_UI_BUILD=1
