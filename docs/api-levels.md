@@ -92,8 +92,8 @@ not levels of their own: an applet can drop or adopt one without the host notici
   good view. If the first `initialize` fails, the module does not start: the settings screen shows
   why, and it is tried again when the config changes or sitroom restarts.
 - *Error codes:* `-32001` (something the applet needs is unavailable) and `-32002` (bad config),
-  beside JSON-RPC's own. The message and code are shown to the user; the host treats every code the
-  same way.
+  beside JSON-RPC's own. The host treats every code the same way: before the first good view the
+  tile shows the message and code, and after that they go to sitroom's log.
 - *History:* as at level 1. It is kept in memory: a changed setting or a restart of sitroom clears it.
 - *Logs:* `log` notifications and stderr go to sitroom's log.
 

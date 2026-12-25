@@ -16,8 +16,10 @@ fail() { # id code message
 
 initialize() { # id request
     problem=$(printf '%s' "$2" | jq -r '
-        (.params.config // {}) as $c | ($c | keys - ["url", "warn_at"]) as $unknown
-        | if $unknown != [] then "unknown settings: \($unknown | join(", "))"
+        (.params.config // {}) as $c
+        | if ($c | type) != "object" then "the config must be a mapping"
+          elif $c | keys - ["url", "warn_at"] != [] then
+            "unknown settings: \($c | keys - ["url", "warn_at"] | join(", "))"
           elif ($c.url | type != "string" or (test("^https?://") | not)) then "set `url` to an http(s) URL"
           elif ($c | has("warn_at")) and ($c.warn_at | type != "number") then "`warn_at` must be a number"
           else "" end')

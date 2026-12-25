@@ -18,6 +18,8 @@ $config = { "url" => "", "warn_at" => 100 }
 
 def start(params)
   user = params["config"] || {}
+  raise RpcError.new(-32002, "the config must be a mapping") unless user.is_a?(Hash)
+
   unknown = user.keys - $config.keys
   raise RpcError.new(-32002, "unknown settings: #{unknown.sort.join(", ")}") if unknown.any?
   $config.merge!(user)

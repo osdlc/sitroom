@@ -104,19 +104,14 @@ impl Plugin {
             },
             config: self.config.clone(),
         };
-        let result: InitializeResult = self
+        let result: serde_json::Value = self
             .call(method::INITIALIZE, Some(serde_json::to_value(params)?))
             .await?;
-        if result.manifest.refresh == Refresh::Push {
+        let manifest = read_manifest(result);
+        if manifest.is_err() {
             self.proc = None;
-            bail!("push-mode plugins are not supported yet");
         }
-        let theirs = &result.manifest.contract_version;
-        if !same_major(theirs) {
-            self.proc = None;
-            bail!("the plugin speaks contract {theirs}; this sitroom speaks {CONTRACT_VERSION}");
-        }
-        Ok(result.manifest)
+        manifest
     }
 
     /// Send a request and wait for its response, with a timeout. Any failure
@@ -194,6 +189,23 @@ impl Plugin {
     }
 }
 
+/// The manifest in a reply to `initialize`. The version is read before the
+/// rest: another major version's manifest may not have this one's shape.
+fn read_manifest(result: serde_json::Value) -> Result<Manifest> {
+    if let Some(theirs) = result.pointer("/manifest/contract_version")
+        && let Some(theirs) = theirs.as_str()
+        && !same_major(theirs)
+    {
+        bail!("the plugin speaks contract {theirs}; this sitroom speaks {CONTRACT_VERSION}");
+    }
+    let InitializeResult { manifest } =
+        serde_json::from_value(result).context("bad initialize result")?;
+    if manifest.refresh == Refresh::Push {
+        bail!("push-mode plugins are not supported yet");
+    }
+    Ok(manifest)
+}
+
 #[async_trait]
 impl Module for Plugin {
     async fn init(&mut self, config: serde_json::Value) -> Result<Manifest> {
@@ -224,6 +236,22 @@ mod tests {
         } } });
         let script = format!("read -r _; echo '{reply}'; cat >/dev/null");
         Plugin::new("t", vec!["sh".into(), "-c".into(), script])
+    }
+
+    /// Another major version is named even when its manifest has a shape this
+    /// one can't read.
+    #[test]
+    fn the_version_is_read_before_the_rest() {
+        let read = |manifest| read_manifest(serde_json::json!({ "manifest": manifest }));
+        for manifest in [
+            serde_json::json!({ "contract_version": "1.2", "schedule": "often" }),
+            serde_json::json!({ "contract_version": "1.2", "refresh": { "mode": "push" } }),
+        ] {
+            let err = read(manifest).unwrap_err().to_string();
+            assert!(err.starts_with("the plugin speaks contract 1.2"), "{err}");
+        }
+        let err = read(serde_json::json!({ "contract_version": "0.1" })).unwrap_err();
+        assert_eq!(err.to_string(), "bad initialize result");
     }
 
     #[tokio::test]

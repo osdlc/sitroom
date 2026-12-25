@@ -18,25 +18,47 @@ use sitroom_contract::{
     CONTRACT_VERSION, LayoutHints, Manifest, Refresh, SeriesData, Size, Status, View, Widget,
 };
 
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
 struct Config {
-    #[serde(default)]
     url: String,
-    #[serde(default = "default_warn_at")]
     warn_at: f64,
 }
 
-fn default_warn_at() -> f64 {
-    100.0
+/// Read by hand, not with `#[derive(Deserialize)]`, so the messages are ones
+/// to show a user.
+fn read_config(config: serde_json::Value) -> Result<Config, String> {
+    let user = match config {
+        serde_json::Value::Null => Default::default(),
+        serde_json::Value::Object(user) => user,
+        _ => return Err("the config must be a mapping".into()),
+    };
+    let unknown: Vec<&str> = user
+        .keys()
+        .map(String::as_str)
+        .filter(|k| !["url", "warn_at"].contains(k))
+        .collect();
+    if !unknown.is_empty() {
+        return Err(format!("unknown settings: {}", unknown.join(", ")));
+    }
+    let url = user.get("url").and_then(|v| v.as_str()).unwrap_or("");
+    if !url.starts_with("http://") && !url.starts_with("https://") {
+        return Err("set `url` to an http(s) URL".into());
+    }
+    let warn_at = match user.get("warn_at") {
+        None => 100.0,
+        Some(v) => v.as_f64().ok_or("`warn_at` must be a number")?,
+    };
+    Ok(Config {
+        url: url.into(),
+        warn_at,
+    })
 }
 
 #[derive(Deserialize)]
 struct Stats {
     at: i64,
-    waiting: i64,
-    workers: i64,
-    p99_ms: i64,
+    waiting: f64,
+    workers: f64,
+    p99_ms: f64,
 }
 
 struct Queue {
@@ -56,14 +78,7 @@ fn initialize(params: Option<serde_json::Value>) -> Result<Queue, RpcError> {
     let invalid = |message: String| error(error_code::CONFIG_INVALID, message);
     let params: InitializeParams =
         serde_json::from_value(params.unwrap_or_default()).map_err(|e| invalid(e.to_string()))?;
-    let config = match params.config {
-        serde_json::Value::Null => serde_json::json!({}),
-        config => config,
-    };
-    let config: Config = serde_json::from_value(config).map_err(|e| invalid(e.to_string()))?;
-    if !config.url.starts_with("http://") && !config.url.starts_with("https://") {
-        return Err(invalid("set `url` to an http(s) URL".into()));
-    }
+    let config = read_config(params.config).map_err(invalid)?;
     let client = reqwest::blocking::Client::builder()
         .timeout(Duration::from_secs(10))
         .build()
@@ -112,7 +127,7 @@ impl Queue {
 }
 
 fn view(stats: &Stats, warn_at: f64) -> View {
-    let stat = |label: &str, value: i64, unit: Option<&str>| Widget::Stat {
+    let stat = |label: &str, value: f64, unit: Option<&str>| Widget::Stat {
         label: label.into(),
         value: value.to_string(),
         unit: unit.map(Into::into),
@@ -126,7 +141,7 @@ fn view(stats: &Stats, warn_at: f64) -> View {
         p99_ms,
     } = *stats;
     View {
-        status: if waiting as f64 > warn_at {
+        status: if waiting > warn_at {
             Status::Warn
         } else {
             Status::Ok
@@ -155,7 +170,7 @@ fn view(stats: &Stats, warn_at: f64) -> View {
                     format: Default::default(),
                     series: vec![SeriesData {
                         name: "waiting".into(),
-                        points: vec![(at, waiting as f64)],
+                        points: vec![(at, waiting)],
                         tone: None,
                     }],
                 },
