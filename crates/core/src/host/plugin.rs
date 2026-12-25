@@ -12,7 +12,7 @@ use async_trait::async_trait;
 use sitroom_contract::rpc::{
     HostInfo, InitializeParams, InitializeResult, LogLevel, LogParams, Message, Request, method,
 };
-use sitroom_contract::{CONTRACT_VERSION, Manifest, Refresh, View};
+use sitroom_contract::{CONTRACT_VERSION, Manifest, Refresh, View, same_major};
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader, Lines};
 use tokio::process::{Child, ChildStdin, ChildStdout, Command};
 
@@ -108,7 +108,13 @@ impl Plugin {
             .call(method::INITIALIZE, Some(serde_json::to_value(params)?))
             .await?;
         if result.manifest.refresh == Refresh::Push {
+            self.proc = None;
             bail!("push-mode plugins are not supported yet");
+        }
+        let theirs = &result.manifest.contract_version;
+        if !same_major(theirs) {
+            self.proc = None;
+            bail!("the plugin speaks contract {theirs}; this sitroom speaks {CONTRACT_VERSION}");
         }
         Ok(result.manifest)
     }
@@ -208,6 +214,30 @@ impl Module for Plugin {
 #[cfg(all(test, unix))]
 mod tests {
     use super::*;
+
+    /// A plugin whose manifest names this contract version.
+    fn speaking(version: &str) -> Plugin {
+        let reply = serde_json::json!({ "jsonrpc": "2.0", "id": 1, "result": { "manifest": {
+            "id": "t", "name": "T", "contract_version": version,
+            "refresh": { "mode": "poll", "interval_ms": 1000 },
+            "layout": { "size": "small" },
+        } } });
+        let script = format!("read -r _; echo '{reply}'; cat >/dev/null");
+        Plugin::new("t", vec!["sh".into(), "-c".into(), script])
+    }
+
+    #[tokio::test]
+    async fn refuses_another_major_contract_version() {
+        let mut plugin = speaking("1.0");
+        let err = plugin.init(serde_json::Value::Null).await.unwrap_err();
+        assert_eq!(
+            err.to_string(),
+            "the plugin speaks contract 1.0; this sitroom speaks 0.1"
+        );
+        assert!(plugin.proc.is_none(), "the process is stopped");
+        // A newer minor version only adds optional fields.
+        speaking("0.9").init(serde_json::Value::Null).await.unwrap();
+    }
 
     /// A plugin that fails is dropped with everything it started, not only
     /// its own process: here the `sh` exits at once and leaves a `sleep`.
