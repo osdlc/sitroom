@@ -101,10 +101,9 @@ not levels of their own: an applet can drop or adopt one without the host notici
 protocol messages to stdout, flush after each line, and ignore fields you don't know. `shutdown` and
 `exit` are optional: the host doesn't send them yet, it kills the process.
 
-**It costs** a process per tile: 4 to 20 MB of memory in Python and 45 to 140 MB in Node, from the
-benchmark behind [modules.md](modules.md#built-in-or-plugin). That run is not in the repository, so
-treat the numbers as a guide until [M-0002](planning/milestones/M-0002-core-and-plugins.md) records
-one.
+**It costs** a process per tile: 14 to 27 MB of memory in Python and 80 to 129 MB in Node, in
+the [recorded run](../bench/README.md#the-recorded-run) of eight widgets on one Linux machine.
+Expect other numbers on other machines.
 
 **To become stable** it needs the plugins in `plugins/ext` moved to the lowest level that does
 their job and run for a while, and whatever that teaches changed first
