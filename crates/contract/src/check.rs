@@ -7,7 +7,7 @@
 //! (allowed, but worth knowing: this host ignores it for now, or it shows
 //! nothing useful).
 
-use crate::{Action, CONTRACT_VERSION, Cell, Manifest, Refresh, View, Widget};
+use crate::{Action, CONTRACT_VERSION, Cell, Manifest, Refresh, View, Widget, same_major};
 
 /// One thing found, with where it is.
 #[derive(Debug, Clone, PartialEq, serde::Serialize)]
@@ -41,8 +41,7 @@ pub fn check_manifest(m: &Manifest) -> Vec<Finding> {
     if m.name.trim().is_empty() {
         problem(&mut out, "manifest.name is empty".into());
     }
-    let major = |v: &str| v.split('.').next().unwrap_or("").to_string();
-    if major(&m.contract_version) != major(CONTRACT_VERSION) {
+    if !same_major(&m.contract_version) {
         problem(
             &mut out,
             format!(

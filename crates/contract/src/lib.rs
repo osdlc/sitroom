@@ -27,6 +27,12 @@ pub use theme::{ColorTheme, Tokens, Tone};
 /// The contract version, `MAJOR.MINOR`. The host refuses a plugin with a different major version.
 pub const CONTRACT_VERSION: &str = "0.1";
 
+/// Whether `version` has the same major version as [`CONTRACT_VERSION`].
+pub fn same_major(version: &str) -> bool {
+    let major = |v: &str| v.split('.').next().map(str::to_string);
+    major(version) == major(CONTRACT_VERSION)
+}
+
 // ---- Manifest ----
 
 /// What a module declares about itself, in reply to `initialize`.
