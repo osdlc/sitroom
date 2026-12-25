@@ -1,0 +1,32 @@
+id: applet-rust
+version: 0.1.0
+name: Queue
+description: The same-widget example in Rust, with the sitroom-contract types.
+tags: [example, queue]
+run: [cargo, run, --quiet, --release]
+runtime: cargo
+hosts: [the url you set]
+size: medium
+config_schema:
+  type: object
+  additionalProperties: false
+  required: [url]
+  properties:
+    url: { type: string, description: The URL that returns the queue's stats. }
+    warn_at: { type: number, description: More jobs waiting than this is a warning. Default 100. }
+demo:
+  status: ok
+  summary: Waiting 14 · Workers 4 · p99 182 ms
+  root:
+    type: column
+    children:
+      - type: row
+        children:
+          - { type: stat, label: Waiting, value: "14" }
+          - { type: stat, label: Workers, value: "4" }
+          - { type: stat, label: p99, value: "182", unit: ms }
+      - type: series
+        label: Waiting
+        id: waiting
+        series:
+          - { name: waiting, points: [[1793000000000, 14]] }

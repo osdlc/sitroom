@@ -64,10 +64,12 @@ jobs:
       # and skip any whose interpreter is missing (Node 24 runs main.ts
       # directly). The setup fails instead, so their Node and Python runs are
       # never skipped. Bun is optional and not installed: the SDK example
-      # tests run the TypeScript examples under Node either way. Not checked on
-      # Windows, whose job never checked them.
+      # tests run the TypeScript examples under Node either way. The
+      # same-widget example's test also skips a version whose tools are missing:
+      # Go, Ruby, curl and jq. Not checked on Windows, whose job never checked
+      # them.
       node-version: '24'
-      setup: node --version && if [ "$RUNNER_OS" != Windows ]; then python3 --version; fi
+      setup: node --version && if [ "$RUNNER_OS" != Windows ]; then python3 --version && go version && ruby --version && curl --version && jq --version; fi
       # The web job builds the Vue app; the other jobs embed a placeholder page.
       env: |
         SITROOM_SKIP_UI_BUILD=1
