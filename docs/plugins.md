@@ -36,6 +36,11 @@ modules:
 URL that returns one point per fetch draws a growing chart. All settings:
 `sitroom widgets http --json` and `sitroom widgets file --json` (the `config_schema`).
 
+A plugin is level 2 of the [API levels](api-levels.md), which say what the host guarantees at
+each level. To compare them, [`examples/same-widget`](../examples/same-widget/README.md) has one widget
+written as config only, in shell, Go, Ruby, TypeScript, Python and Rust, and as a built-in module,
+with a table of what each version takes.
+
 Examples, all tested against the real host (`crates/core/tests/example_plugins.rs`). Each
 is a [plugin package](#package-it): a folder with the program and a `sitroom-plugin.yaml`.
 
@@ -329,7 +334,7 @@ The tile shows the error's `message`. A failed render keeps the last good view, 
 ### Lifecycle and limits
 
 - **Timeouts:** each request times out after 30 s.
-- **Restarts:** if the plugin exits, or a request times out or fails to parse, the process is
+- **Restarts:** if the plugin exits, or a request fails, times out or fails to parse, the process is
   dropped and started again (with a fresh `initialize`) at the next refresh. The refresh
   period works as the restart backoff.
 - **Requests:** the plugin gets one request at a time.
@@ -416,9 +421,7 @@ The SDKs' types are generated from these by `node sdk/gen-types.mjs`; a test fai
 fall behind. For other languages, generate types from them (`typify` for Rust, for example).
 Rust plugins can use the `sitroom-contract` crate directly.
 
-## Not yet
+## Not built yet
 
-- **Push mode:** a plugin sending `view/update` on its own schedule. The host rejects it today.
-- **Running declared commands:** with confirmation in the UI.
-- **Clicks sent back to the plugin.**
-- **WASM plugins:** sandboxed.
+Push mode, running declared commands, events sent back to the plugin and WASM plugins are in the
+[list of what is not built yet](api-levels.md#not-built-yet).
