@@ -10,17 +10,17 @@ importers:
     dependencies:
       '@osdlc/markdown-render':
         specifier: ^0.8.2
-        version: 0.8.4
+        version: 0.8.6
       '@osdlc/markdown-render-vue':
         specifier: ^0.8.1
-        version: 0.8.1(vue@3.5.44(typescript@6.0.3))
+        version: 0.8.2(vue@3.5.44(typescript@6.0.3))
       vue:
         specifier: ^3.5.44
         version: 3.5.44(typescript@6.0.3)
     devDependencies:
       '@osdlc/tsconfig':
         specifier: ^0.4.1
-        version: 0.4.1
+        version: 0.4.2
       '@types/node':
         specifier: ^24.19.2
         version: 24.19.2
@@ -85,22 +85,22 @@ packages:
       '@emnapi/core': ^1.7.1 || 2.0.0-beta.2
       '@emnapi/runtime': ^1.7.1 || 2.0.0-beta.2
 
-  '@osdlc/gfm-table@0.5.1':
-    resolution: {integrity: sha512-zx1lowKQS6oSSk/LCW/9iEB4th+GviMGhzN/AFov7jkVAZVT7S6RI0RJ9hHqtcapv7AJ3poXp4FhP+GitRCWeA==}
+  '@osdlc/gfm-table@0.5.2':
+    resolution: {integrity: sha512-eCWeHezPhR6RRbZ35bMGDbOLguaq5m0SDEP0Vt3S1+qIW1JndTB6LRM1mXf6jbX2elRlRVfiPQrqMWejdIepiA==}
     engines: {node: '>=22'}
 
-  '@osdlc/markdown-link@0.12.0':
-    resolution: {integrity: sha512-xAOG7yRB7Ca48tb8v/ixymcWr6BuV2WQKOukjtjhahbFv28oWdIZF0V4JphM0wwBNbvpX4PfF0/BCIwN4XquWw==}
+  '@osdlc/markdown-link@0.12.1':
+    resolution: {integrity: sha512-xCq2MBrSj3ihFUcBStybZSken7EbnKKUGBiK9YcpLDyfI37+8b6HRFYf6oRF4SMyeQ4dluVFgq/R83dRLXAXPw==}
     engines: {node: '>=22'}
 
-  '@osdlc/markdown-render-vue@0.8.1':
-    resolution: {integrity: sha512-uNFbksdYVDDdjTKa/0eQbKTBH31KT2IwSi+IKwBStvhs0R2yIpcdA/TvMY4u1rs+CBbor6EnybJyzkiInoP83Q==}
+  '@osdlc/markdown-render-vue@0.8.2':
+    resolution: {integrity: sha512-UcwC9maMDHYSiJTz1r4fdl8hjiyOQyAkY3mxXIRSFmal4ekxQVvh42XXXJHo/kQyOfbJ1x+eEsx01OaZuVp9PA==}
     engines: {node: '>=22'}
     peerDependencies:
       vue: ^3.5
 
-  '@osdlc/markdown-render@0.8.4':
-    resolution: {integrity: sha512-pUdaULSzx2uzE1mj1wYSasjASBB62d2XA3puRsLy2yAcpKuvnwXnR8BmoS9In390oDm9YksKCu13NGOSQHXAMg==}
+  '@osdlc/markdown-render@0.8.6':
+    resolution: {integrity: sha512-s1qou/SigV498cLR4HEiH0GxVHga8LAxV6smr/ixaFkkViGjavPyG6Mu1aRaWJkpUvhS3jTuQ65ByFZuZlbqGA==}
     engines: {node: '>=22'}
     peerDependencies:
       katex: ^0.19.1
@@ -111,12 +111,12 @@ packages:
       mermaid:
         optional: true
 
-  '@osdlc/markdown-tags@0.4.4':
-    resolution: {integrity: sha512-0Zl9tASI6c88bzyeaPCeKlXIR8R8yOY8Enc9+lG659ulzuWh5gGTOtJQ7dGw87/6751UObMQaY8ud/xPtSbSaw==}
+  '@osdlc/markdown-tags@0.4.5':
+    resolution: {integrity: sha512-mZYiAZtFuPSKHii+qGxT1q975brOR34WKEyd9g7s9Cedb+pOogiXQsS+TTadyO3s2ZVM7hYAIWWa+a80ezgoBA==}
     engines: {node: '>=22'}
 
-  '@osdlc/tsconfig@0.4.1':
-    resolution: {integrity: sha512-JqtQNvOP0ZGc7DWfLFBw2AqTi7WTsQ4zPcs2cHhtXk5HDLc/cKapkuTBtHmMKs178VUxDuv8Z8bs4qp2zF4tiA==}
+  '@osdlc/tsconfig@0.4.2':
+    resolution: {integrity: sha512-xDNkkuOyhwSPYNFl8tMl4PtFPh7m4u+d8FMR3h5NZYwd1FmVRqpZUJhJhueYI1bcCmMKGxNqLcGBVHJeUzqu0w==}
 
   '@oxc-project/types@0.156.0':
     resolution: {integrity: sha512-1Duyg48TdJNdyhEB8Xn1L36bT9Pv6GUtlKjHxOys8xkaF/rQq3XJE+bAurSK/AgIz5mGFsb77cn9Pb20+WCScw==}
@@ -952,14 +952,14 @@ snapshots:
       '@tybys/wasm-util': 0.10.5
     optional: true
 
-  '@osdlc/gfm-table@0.5.1': {}
+  '@osdlc/gfm-table@0.5.2': {}
 
-  '@osdlc/markdown-link@0.12.0': {}
+  '@osdlc/markdown-link@0.12.1': {}
 
-  '@osdlc/markdown-render-vue@0.8.1(vue@3.5.44(typescript@6.0.3))':
+  '@osdlc/markdown-render-vue@0.8.2(vue@3.5.44(typescript@6.0.3))':
     dependencies:
-      '@osdlc/gfm-table': 0.5.1
-      '@osdlc/markdown-render': 0.8.4
+      '@osdlc/gfm-table': 0.5.2
+      '@osdlc/markdown-render': 0.8.6
       '@types/hast': 3.0.5
       '@types/unist': 3.0.3
       vue: 3.5.44(typescript@6.0.3)
@@ -968,10 +968,10 @@ snapshots:
       - mermaid
       - supports-color
 
-  '@osdlc/markdown-render@0.8.4':
+  '@osdlc/markdown-render@0.8.6':
     dependencies:
-      '@osdlc/markdown-link': 0.12.0
-      '@osdlc/markdown-tags': 0.4.4
+      '@osdlc/markdown-link': 0.12.1
+      '@osdlc/markdown-tags': 0.4.5
       '@types/hast': 3.0.5
       '@types/mdast': 4.0.4
       '@types/unist': 3.0.3
@@ -989,11 +989,11 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@osdlc/markdown-tags@0.4.4':
+  '@osdlc/markdown-tags@0.4.5':
     dependencies:
-      '@osdlc/markdown-link': 0.12.0
+      '@osdlc/markdown-link': 0.12.1
 
-  '@osdlc/tsconfig@0.4.1': {}
+  '@osdlc/tsconfig@0.4.2': {}
 
   '@oxc-project/types@0.156.0': {}
 
