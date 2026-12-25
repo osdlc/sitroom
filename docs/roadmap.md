@@ -36,8 +36,10 @@ the one before it, and the same `View` JSON is used at every level.
 | **3. Interactive** | An applet that also sends views when it wants (`view/update`), gets events back (a picked item, an action), and declares commands the user approves. Not built yet ([M-0004](planning/milestones/M-0004-interactive.md)). | Same process as level 2, with more methods |
 | Built-in module | A Rust `Module` in a bundle ([modules.md](modules.md)) | Compiled in |
 
-Each level's tier is in the [surfaces table](#surfaces-and-their-tiers). Sandboxed WASM plugins
-are not a level yet: see [experiments](#experiments).
+[api-levels.md](api-levels.md) says what the host guarantees at each level, what you must do, what
+it costs, when it is planned to become stable, and what is not built yet. Each level's tier is in the
+[surfaces table](#surfaces-and-their-tiers). Sandboxed WASM plugins are not a level yet: see
+[experiments](#experiments).
 
 ## Surfaces and their tiers
 

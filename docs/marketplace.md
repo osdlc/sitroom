@@ -116,9 +116,7 @@ scripts/build-marketplace.sh
 sitroom plugin list --index marketplace/index.json
 ```
 
-## Not yet
+## Not built yet
 
-- The shared index (`osdlc/sitroom-registry`), where "approved" means a reviewed pull
-  request to it.
-- An install button in the web catalog.
-- Checking a runtime's version, not only that the program is on `PATH`.
+The shared index, an install button in the web catalog and runtime version checks are in the
+[list of what is not built yet](api-levels.md#not-built-yet).

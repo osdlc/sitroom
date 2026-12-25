@@ -6,6 +6,14 @@ released on their own; they record the stages the project was built in.
 
 ## Unreleased
 
+- **API levels written down.** [docs/api-levels.md](docs/api-levels.md) says, for each way to add a
+  tile, what the host guarantees, what you must do, what it costs and when it is planned to become
+  stable. It also has the one list of what is not built yet.
+- **One widget at every level.** [examples/same-widget](examples/same-widget/README.md) has the same
+  job queue widget as config only, in shell, Go, Ruby, TypeScript, Python and Rust, and as a
+  built-in module, with a table comparing them.
+- **A plugin with another major contract version is refused**, as the contract always said. Before,
+  the host ran it anyway and only `sitroom plugin-check` reported it.
 - **Stability tiers shown.** Each doc for something you can depend on (the contract, plugins,
   the CLI, config and dashboards, the marketplace, the desktop app, the SDKs) opens with its tier
   from the [roadmap](docs/roadmap.md#stability-tiers); before 1.0 that is experimental.
