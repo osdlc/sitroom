@@ -51,7 +51,10 @@ impl Queue {
         let client = self.client.as_ref().context("not started")?;
         let response = client.get(&self.config.url).send().await?;
         let stats: Stats = http::check(response).await?.json().await?;
-        ensure!(stats.at.fract() == 0.0, "`at` is not whole milliseconds");
+        ensure!(
+            stats.at.fract() == 0.0 && stats.at.abs() < 9e15,
+            "`at` is not a time in whole milliseconds"
+        );
         Ok(stats)
     }
 }

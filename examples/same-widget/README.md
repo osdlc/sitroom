@@ -20,12 +20,12 @@ over time, and says so when the queue can't be read. Its data is a URL that retu
 | [declarative-http](declarative-http/) | 1 | 15 of config | nothing | The numbers, with no code. No chart, and no yellow. |
 | [declarative-file](declarative-file/) | 1 | 25 | sh, curl, jq, and cron or a timer | The whole view. Something else has to run the script. |
 | [applet-sh](applet-sh/) | 2 | 59 | sh, curl, jq | The host runs it, on its own schedule, with settings and error codes |
-| [applet-ruby](applet-ruby/) | 2 | 70 | Ruby | A real language; no packages |
-| [applet-go](applet-go/) | 2 | 152 | Go to build, then nothing | One compiled program; no packages |
+| [applet-ruby](applet-ruby/) | 2 | 73 | Ruby | A real language; no packages |
+| [applet-go](applet-go/) | 2 | 153 | Go to build, then nothing | One compiled program; no packages |
 | [applet-ts](applet-ts/) | 2, with the SDK | 51 | Node 24 or Bun | The SDK runs the protocol, and types check the view as you write |
 | [applet-py](applet-py/) | 2, with the SDK | 58 | Python 3.9 | The same, in the language that takes the least memory of the two |
-| [applet-rust](applet-rust/) | 2, with `sitroom-contract` | 209 | Rust to build, then nothing | A view that breaks the contract doesn't compile |
-| [builtin-rust](builtin-rust/) | Built-in module | 123 | a change to sitroom | No process at all. Internal: no stability promise. |
+| [applet-rust](applet-rust/) | 2, with `sitroom-contract` | 212 | Rust to build, then nothing | A view that breaks the contract doesn't compile |
+| [builtin-rust](builtin-rust/) | Built-in module | 126 | a change to sitroom | No process at all. Internal: no stability promise. |
 
 Lines leave out blanks, comments, the SDK file and `sitroom-plugin.yaml`. There is no level 3 version:
 [that level isn't built yet](../../docs/api-levels.md#level-3-interactive).

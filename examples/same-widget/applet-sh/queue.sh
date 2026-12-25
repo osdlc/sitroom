@@ -37,7 +37,7 @@ initialize() { # id request
 
 render() { # id
     if view=$(curl -fsSL --max-time 10 -- "$url" | jq -ce --argjson warn_at "$warn_at" '
-        if all(.at, .waiting, .workers, .p99_ms; type == "number" and (isinfinite | not)) and .at == (.at | floor)
+        if all(.at, .waiting, .workers, .p99_ms; type == "number" and (isinfinite | not)) and .at == (.at | floor) and (.at | fabs) < 9e15
         then . else error("not queue stats") end
         | map_values(if type == "number" then . + 0 else . end) # 14.0 as 14
         | { status: (if .waiting > $warn_at then "warn" else "ok" end),

@@ -250,6 +250,11 @@ async fn the_http_version_is_the_stats_without_the_chart() {
 
 #[tokio::test]
 async fn an_unreadable_queue_is_an_error() {
+    // A whole number too long for a float.
+    let endless = format!(
+        r#"{{"at":1793000000000,"waiting":1{},"workers":4,"p99_ms":182}}"#,
+        "0".repeat(400)
+    );
     // A port nothing listens on: bound, then let go.
     let closed = TcpListener::bind("127.0.0.1:0").unwrap().local_addr();
     for url in [
@@ -269,6 +274,11 @@ async fn an_unreadable_queue_is_an_error() {
             "200 OK",
             r#"{"at":1793000000000.5,"waiting":14,"workers":4,"p99_ms":182}"#,
         ),
+        serve(
+            "200 OK",
+            r#"{"at":1e20,"waiting":14,"workers":4,"p99_ms":182}"#,
+        ),
+        serve("200 OK", endless.leak()),
     ] {
         let message = format!("can't read the queue stats from {url}");
         for (name, mut plugin) in applets() {
