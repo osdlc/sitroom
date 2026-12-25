@@ -9,7 +9,7 @@
 use std::io::{BufRead, Write};
 use std::time::Duration;
 
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, ensure};
 use serde::Deserialize;
 use sitroom_contract::rpc::{
     InitializeParams, InitializeResult, Message, Request, Response, RpcError, error_code, method,
@@ -108,10 +108,12 @@ fn manifest() -> Manifest {
 impl Queue {
     fn fetch(&self) -> Result<Stats> {
         let response = self.client.get(&self.config.url).send()?;
-        response
+        let stats: Stats = response
             .error_for_status()?
             .json()
-            .context("not queue stats")
+            .context("not queue stats")?;
+        ensure!(stats.at.fract() == 0.0, "`at` is not whole milliseconds");
+        Ok(stats)
     }
 
     fn render(&self) -> Result<View, RpcError> {

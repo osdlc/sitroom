@@ -40,7 +40,7 @@ def fetch
   raise "HTTP #{response.code}" unless response.is_a?(Net::HTTPSuccess)
 
   numbers = JSON.parse(response.body).values_at("at", "waiting", "workers", "p99_ms")
-  raise "a number is missing" unless numbers.all?(Numeric)
+  raise "a number is missing or wrong" unless numbers.all?(Numeric) && numbers[0] % 1 == 0
 
   numbers.map { |n| n == n.to_i ? n.to_i : n } # 14.0 as 14
 rescue StandardError => e

@@ -5,7 +5,7 @@
 //! have it. A real one is a file in `crates/modules/src/<bundle>/`, registered
 //! as docs/modules.md describes ("Adding a module to a bundle").
 
-use anyhow::{Context, Result, bail};
+use anyhow::{Context, Result, bail, ensure};
 use schemars::JsonSchema;
 use serde::Deserialize;
 use sitroom_contract::{CatalogEntry, Manifest, SeriesData, Size, Status, View, Widget};
@@ -50,7 +50,9 @@ impl Queue {
     async fn fetch(&self) -> Result<Stats> {
         let client = self.client.as_ref().context("not started")?;
         let response = client.get(&self.config.url).send().await?;
-        Ok(http::check(response).await?.json().await?)
+        let stats: Stats = http::check(response).await?.json().await?;
+        ensure!(stats.at.fract() == 0.0, "`at` is not whole milliseconds");
+        Ok(stats)
     }
 }
 

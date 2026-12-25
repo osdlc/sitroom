@@ -4,6 +4,7 @@
 """
 
 import json
+import math
 import sys
 import urllib.request
 
@@ -30,8 +31,8 @@ def fetch():
         with urllib.request.urlopen(config["url"], timeout=10) as response:
             stats = json.load(response)
         numbers = [stats[key] for key in ("at", "waiting", "workers", "p99_ms")]
-        if not all(is_number(n) for n in numbers):
-            raise ValueError("a number is missing")
+        if not all(is_number(n) and math.isfinite(n) for n in numbers) or numbers[0] % 1:
+            raise ValueError("a number is missing or wrong")
         return [int(n) if n == int(n) else n for n in numbers]  # 14.0 as 14
     except (OSError, ValueError, KeyError, TypeError) as err:
         print(repr(err), file=sys.stderr)  # sitroom's log

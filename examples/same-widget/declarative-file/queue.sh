@@ -11,7 +11,8 @@ trap 'rm -f "$tmp"' EXIT
 
 # Written beside the file and renamed, so sitroom never reads half a view.
 if curl -fsSL --max-time 10 -- "$url" | jq -ce --argjson warn_at "$warn_at" '
-    if all(.at, .waiting, .workers, .p99_ms; type == "number") then . else error("not queue stats") end
+    if all(.at, .waiting, .workers, .p99_ms; type == "number" and (isinfinite | not)) and .at == (.at | floor)
+    then . else error("not queue stats") end
     | map_values(if type == "number" then . + 0 else . end) # 14.0 as 14
     | { status: (if .waiting > $warn_at then "warn" else "ok" end),
         summary: "Waiting \(.waiting) · Workers \(.workers) · p99 \(.p99_ms) ms",

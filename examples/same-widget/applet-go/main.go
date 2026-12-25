@@ -7,6 +7,7 @@ import (
 	"bufio"
 	"encoding/json"
 	"fmt"
+	"math"
 	"net/http"
 	"os"
 	"slices"
@@ -94,8 +95,8 @@ func fetch() (s stats, err error) {
 	if err = json.NewDecoder(resp.Body).Decode(&s); err != nil {
 		return s, err
 	}
-	if s.At == nil || s.Waiting == nil || s.Workers == nil || s.P99 == nil {
-		return s, fmt.Errorf("a number is missing")
+	if s.At == nil || s.Waiting == nil || s.Workers == nil || s.P99 == nil || *s.At != math.Trunc(*s.At) {
+		return s, fmt.Errorf("a number is missing or wrong")
 	}
 	return s, nil
 }
