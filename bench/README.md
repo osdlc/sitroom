@@ -78,7 +78,8 @@ It writes `bench/results/build.tsv` (name, value) and prints the same.
 ## Size budget
 
 ```sh
-bench/check-size.sh            # 8 builds, as CI runs it (the `size` job)
+bench/check-size.sh            # 8 builds, as CI runs it on main (the `size` job)
+bench/check-size.sh ends       # no modules and every module, as CI runs it on a pull request
 bench/check-size.sh modules    # each module alone; MODULES="tides" for one
 ```
 
@@ -86,6 +87,9 @@ bench/check-size.sh modules    # each module alone; MODULES="tides" for one
 hold a pull request to, because the same commit and compiler give the same size each time; timings
 on shared runners don't. A bundle has 300 KB of room over the recorded size, about one module
 that calls a web API, and a module has 100 KB. The budgets are for x86-64 Linux.
+
+A pull request can pass and still put one bundle over its budget, which then fails on `main`. Run
+the first command before you merge a change that adds to a bundle.
 
 When the check fails, look at what grew first: a new dependency is the usual cause, and
 [docs/modules.md](../docs/modules.md#built-in-or-plugin) says when one is worth it. If the growth is
