@@ -3,13 +3,14 @@
 # shared-dependency cluster, clean build time and incremental build time.
 # Results go to bench/results/build.tsv (name, value) and to stdout.
 #
-#   bench/build.sh [bundles] [modules] [sizes] [clean] [incremental] [clean-sccache]
+#   bench/build.sh [bundles] [ends] [modules] [sizes] [clean] [incremental] [clean-sccache]
 #
-# bundles is the size with no modules, each bundle alone and every module;
+# bundles is the size with no modules, each bundle alone and every module; ends
+# is only the first and the last of those;
 # modules is the size of each module alone. bench/check-size.sh holds both to
 # a budget. BENCH_OUT names another results file.
 #
-# With no part named it runs all but clean-sccache. Run it on a quiet
+# With no part named it runs all but ends and clean-sccache. Run it on a quiet
 # machine: build times move a lot with other load. The clean builds use their
 # own target dir (target/bench-clean), removed after, and no compiler cache.
 # clean-sccache times the same clean builds through sccache, for comparison;
@@ -85,6 +86,10 @@ for part in "${parts[@]}"; do
         for b in $bundles; do size "bundle.$b" "bundle-$b"; done
         size bundle.all "$(join $all_modules)"
         ;;
+    ends)
+        size bundle.none ""
+        size bundle.all "$(join $all_modules)"
+        ;;
     modules)
         # MODULES="clock git" measures only those.
         for m in ${MODULES:-${all_modules//module-/}}; do size "module.$m" "module-$m"; done
@@ -149,7 +154,7 @@ for part in "${parts[@]}"; do
         done
         ;;
     *)
-        echo "unknown part $part (bundles, modules, sizes, clean, incremental, clean-sccache)" >&2
+        echo "unknown part $part (bundles, ends, modules, sizes, clean, incremental, clean-sccache)" >&2
         exit 1
         ;;
     esac
