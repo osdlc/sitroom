@@ -10,10 +10,12 @@
 #   manual run       `native`) and the non-gating Windows run
 #   nightly          `core` on Linux and macOS, and `native`: another try when
 #                    GitHub gave the push's run no macOS runner
+#   release          what a push to main runs, called by release.yml on the tag,
+#                    with Windows gating: nothing is published until it passes
 #
 # So a bug that shows only on macOS or Windows, or one bundle over its size
-# budget, is found after the merge. To look before it, run this workflow by hand
-# on the branch.
+# budget, is found after the merge, but before a release. To look earlier, run
+# this workflow by hand on the branch.
 #
 # The format check, clippy and the tests on Linux and macOS, and the
 # non-gating Windows run are the `core` job: a call of osdlc/osdlc's
@@ -46,6 +48,12 @@ on:
   schedule:
     - cron: '15 9 * * *' # 03:15 US Central standard time, 04:15 daylight
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      release:
+        description: Windows gates too. release.yml sets it.
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -73,10 +81,9 @@ jobs:
       # Plain `cargo test` covers the default members, which leave out the
       # Tauri desktop app (see the header).
       packages: default
-      os: ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || 'ubuntu-latest macos-latest' }}
-      # Not in the `rust` gate until it passes and stays green (status:
-      # docs/windows.md); then add windows-latest to `os`.
-      windows: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && 'true' || 'false' }}
+      os: ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || inputs.release && 'ubuntu-latest macos-latest windows-latest' || 'ubuntu-latest macos-latest' }}
+      # Windows gates a release, through `os`, and only reports on main.
+      windows: ${{ !inputs.release && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && 'true' || 'false' }}
       timeout: '40'
       # The plugin tests run the TypeScript and Python plugins in plugins/ext
       # and skip any whose interpreter is missing (Node 24 runs main.ts

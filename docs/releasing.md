@@ -40,23 +40,27 @@ git tag v0.9.0 && git push origin v0.9.0
 
 `.github/workflows/release.yml` then:
 
-1. `publish`: waits for approval of the `crates-io` environment, checks the tag matches the
+1. `test`: the whole of `rust-ci.yml` on the tagged commit, with macOS and Windows, which pull
+   requests leave out. Nothing is published unless it passes. It can wait an hour or more for a
+   macOS runner. For a flaky test or a cancelled job, re-run the failed jobs. For a real failure,
+   delete the tag, merge the fix and tag again: the version is not on crates.io yet.
+2. `publish`: waits for approval of the `crates-io` environment, checks the tag matches the
    version, then runs `scripts/crates.sh dry-run` (builds the UI into `crates/web/ui`, packs and
    builds every crate) and `scripts/crates.sh publish`. A version already on crates.io (published
    by hand) is skipped; some crates published and some not stops the run.
-2. `binaries`, at the same time: builds `sitroom` and `sit` (profile `dist`) for
+3. `binaries`, at the same time as `test`: builds `sitroom` and `sit` (profile `dist`) for
    `aarch64-apple-darwin`, `x86_64-apple-darwin`, `x86_64-unknown-linux-gnu`,
    `aarch64-unknown-linux-gnu` and, static with cargo-zigbuild, `x86_64-unknown-linux-musl` and
    `aarch64-unknown-linux-musl`, one `sitroom-<version>-<target>.tar.gz` each.
    `cargo binstall sitroom` finds these through `[package.metadata.binstall]` in
    `crates/cli/Cargo.toml`.
-3. `packages`: a `.deb`, `.rpm` and Alpine `.apk` for each CPU from the musl archives, with
+4. `packages`: a `.deb`, `.rpm` and Alpine `.apk` for each CPU from the musl archives, with
    nfpm (`scripts/linux-packages.sh`, which runs the same on a machine with nfpm).
-4. `github`, once those are done: the GitHub Release of the tag, with the archives, the packages, `SHA256SUMS`,
+5. `github`, once those are done: the GitHub Release of the tag, with the archives, the packages, `SHA256SUMS`,
    `install.sh` and the changelog's section as the notes. The site serves the same
    `site/public/install.sh` at <https://osdlc.github.io/sitroom/install.sh>; it installs the latest
    release unless given `--version`, so it needs no change for a new one.
-5. `homebrew`: writes `Formula/sitroom.rb` in osdlc/homebrew-tap for those archives and pushes
+6. `homebrew`: writes `Formula/sitroom.rb` in osdlc/homebrew-tap for those archives and pushes
    it as the osdlc-release GitHub App, the way osdlc/skillwright updates its formula.
 
 `cargo publish` goes in dependency order and waits for each crate to appear in the index before
@@ -87,6 +91,7 @@ builds the four binaries too, and uploads nothing.
 ### Publishing from a machine instead
 
 The crates can be published by hand, the first release included; then no token goes in GitHub.
+This skips the `test` job above, so first run the `rust` workflow by hand on the release commit.
 It needs Rust, pnpm and a few GB free for the build. From a clean checkout of `main` at the
 release commit:
 
