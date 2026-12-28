@@ -4,6 +4,7 @@
 # another by accident, and runs the tests for no modules and for each bundle.
 # Run from anywhere: scripts/check-features.sh
 # Pass --bundles to skip the per-module builds (faster).
+# SHARD=1/2 runs every second build, from the first; SHARD=2/2 the others.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -26,15 +27,29 @@ test_build() {
     RUSTFLAGS="${RUSTFLAGS:-} -D warnings" cargo test --quiet -p sitroom -p sitroom-modules --no-default-features "$@"
 }
 
-build
-test_build
+shard=${SHARD:-1/1}
+if [[ ! $shard =~ ^([1-9][0-9]*)/([1-9][0-9]*)$ ]] || ((BASH_REMATCH[1] > BASH_REMATCH[2])); then
+    echo "SHARD is <part>/<parts>, such as 1/2, not $shard" >&2
+    exit 2
+fi
+part=${BASH_REMATCH[1]} parts=${BASH_REMATCH[2]}
+n=0
+# Whether the next build is in this shard. Counts the build either way.
+mine() { ((n++ % parts == part - 1)); }
+
+if mine; then
+    build
+    test_build
+fi
 for b in "${bundles[@]}"; do
+    mine || continue
     build --features "bundle-$b"
     test_build --features "bundle-$b"
 done
 if [[ "${1:-}" != "--bundles" ]]; then
     for m in $modules; do
+        mine || continue
         build --features "$m"
     done
 fi
-echo "all feature builds passed"
+echo "every feature build in shard $shard passed"

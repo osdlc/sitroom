@@ -1,6 +1,22 @@
 # Rust CI for the workspace, and for the web view and SDK types generated from
 # it.
 #
+# What runs when:
+#
+#   pull request     Linux only, so nothing waits for a scarce macOS runner:
+#                    `core`, `features`, `size` (the smallest and the largest
+#                    build) and `web`
+#   push to main,    all of that with every size, plus macOS (`core` and
+#   manual run       `native`) and the non-gating Windows run
+#   nightly          `core` on Linux and macOS, and `native`: another try when
+#                    GitHub gave the push's run no macOS runner
+#   release          what a push to main runs, called by release.yml on the tag,
+#                    with Windows gating: nothing is published until it passes
+#
+# So a bug that shows only on macOS or Windows, or one bundle over its size
+# budget, is found after the merge, but before a release. To look earlier, run
+# this workflow by hand on the branch.
+#
 # The format check, clippy and the tests on Linux and macOS, and the
 # non-gating Windows run are the `core` job: a call of osdlc/osdlc's
 # rust-ci-core.yml (packages/gh-actions/README.md there lists its settings).
@@ -29,13 +45,23 @@ on:
   pull_request:
   push:
     branches: [main]
+  schedule:
+    - cron: '15 9 * * *' # 03:15 US Central standard time, 04:15 daylight
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      release:
+        description: Windows gates too. release.yml sets it.
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
+# By event too: a nightly run waiting its turn would otherwise replace a waiting
+# push run, which checks more.
 concurrency:
-  group: rust-${{ github.ref }}
+  group: rust-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
@@ -55,10 +81,9 @@ jobs:
       # Plain `cargo test` covers the default members, which leave out the
       # Tauri desktop app (see the header).
       packages: default
-      os: ubuntu-latest macos-latest
-      # Not in the `rust` gate until it passes and stays green (status:
-      # docs/windows.md); then add windows-latest to `os`.
-      windows: 'true'
+      os: ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || inputs.release && 'ubuntu-latest macos-latest windows-latest' || 'ubuntu-latest macos-latest' }}
+      # Windows gates a release, through `os`, and only reports on main.
+      windows: ${{ !inputs.release && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && 'true' || 'false' }}
       timeout: '40'
       # The plugin tests run the TypeScript and Python plugins in plugins/ext
       # and skip any whose interpreter is missing (Node 24 runs main.ts
@@ -82,6 +107,7 @@ jobs:
   # The GPUI app (apps/native), on macOS only for now: on Linux it needs
   # fontconfig, X11 and Wayland headers, which no job installs yet.
   native:
+    if: github.event_name != 'pull_request'
     runs-on: macos-latest
     timeout-minutes: 40
     steps:
@@ -104,11 +130,18 @@ jobs:
       - name: Test
         run: cargo test -p sitroom-native --locked
 
-  # Runs scripts/check-features.sh --bundles (see its header). The per-module
-  # builds (the script without --bundles) are left to a local run.
+  # Runs scripts/check-features.sh --bundles (see its header), half of the builds
+  # in each job. The per-module builds (the script without --bundles) are left to
+  # a local run.
   features:
+    if: github.event_name != 'schedule'
+    name: features (${{ matrix.shard }}/2)
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -121,6 +154,7 @@ jobs:
       - uses: osdlc/osdlc/.github/actions/rust-build-cache@6b2984f60ebb6014b0ccf76e833817089528f381 # as `core`
         with:
           workspace: .
+          key: ${{ matrix.shard }}
 
       # The same interpreters as `core`: the script runs the plugin tests
       # in each bundle, and the runner's own Node is older than 24.
@@ -134,6 +168,8 @@ jobs:
           python3 --version
 
       - name: Each bundle on its own
+        env:
+          SHARD: ${{ matrix.shard }}/2
         run: scripts/check-features.sh --bundles
 
       # The script's cargo commands don't pass --locked.
@@ -141,9 +177,11 @@ jobs:
         run: git diff --exit-code -- Cargo.lock
 
   # Fails when the small-profile binary outgrows bench/size-budget.tsv: with no
-  # modules, with each bundle and with every module. Each module alone is a
-  # local run (bench/check-size.sh modules): over 50 builds.
+  # modules and with every module, and outside pull requests with each bundle too
+  # (a build takes over a minute). Each module alone is a local run
+  # (bench/check-size.sh modules): over 50 builds.
   size:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -163,12 +201,15 @@ jobs:
         run: bench/check-size-test.sh
 
       - name: Binary size is within budget
-        run: bench/check-size.sh
+        env:
+          PART: ${{ github.event_name == 'pull_request' && 'ends' || 'bundles' }}
+        run: bench/check-size.sh "$PART"
 
   # Runs the web tests and build, and checks that every file generated from the
   # Rust contract (the web view's types and themes, both SDKs' types) is
   # current.
   web:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:

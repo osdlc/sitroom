@@ -12,6 +12,9 @@
 # - Homebrew: Formula/sitroom.rb in osdlc/homebrew-tap, pointing at those
 #   archives (`homebrew`), so `brew install osdlc/tap/sitroom` works.
 #
+# Nothing is published until the whole Rust CI passes on the tagged commit, on
+# Linux, macOS and Windows (`test`). Pull requests run it on Linux only.
+#
 # The steps are the ones in docs/releasing.md.
 #
 # Auth is trusted publishing: crates.io trades the job's OIDC token for a
@@ -34,8 +37,8 @@
 # macOS binaries are not signed or notarized. Homebrew downloads them
 # without the quarantine flag, so Gatekeeper doesn't stop them.
 #
-# A manual run (workflow_dispatch) is a dry run: it packs and builds every
-# crate and builds the binaries, and uploads nothing.
+# A manual run (workflow_dispatch) is a dry run: it runs `test`, packs
+# and builds every crate and builds the binaries, and uploads nothing.
 #
 # Every action is pinned to a commit SHA; the comment names its release.
 name: release
@@ -57,7 +60,14 @@ defaults:
     shell: bash
 
 jobs:
+  test:
+    uses: ./.github/workflows/rust-ci.yml
+    with:
+      release: true
+
+  # `github` and `homebrew` need this job, so they wait for `test` too.
   publish:
+    needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 60
     environment: crates-io

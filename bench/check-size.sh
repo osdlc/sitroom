@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Fails when the binary outgrows its budget in bench/size-budget.tsv.
 #
-#   bench/check-size.sh              no modules, each bundle, every module (CI)
+#   bench/check-size.sh              no modules, each bundle, every module (CI on main)
+#   bench/check-size.sh ends         no modules and every module (CI on pull requests)
 #   bench/check-size.sh modules      each module alone: over 50 builds
 #   MODULES="clock git" bench/check-size.sh modules     only those
 #
@@ -14,8 +15,8 @@ cd "$(dirname "$0")/.."
 budget=${BUDGET:-bench/size-budget.tsv} # another file only in check-size-test.sh
 part=${1:-bundles}
 case $part in
-    bundles | modules) ;;
-    *) sed -n '2,10s/^# \{0,1\}//p' "$0" >&2; exit 2 ;;
+    bundles | ends | modules) ;;
+    *) sed -n '2,11s/^# \{0,1\}//p' "$0" >&2; exit 2 ;;
 esac
 if [[ $(uname -sm) != "Linux x86_64" ]]; then
     echo "the budgets are for x86-64 Linux, not $(uname -sm)" >&2
@@ -47,10 +48,12 @@ if [[ -z $sizes ]]; then
     SITROOM_SKIP_UI_BUILD=1 BENCH_OUT=$sizes bench/build.sh "$part" >&2
 fi
 
-awk -F'\t' -v part="${part%s}" '
+kind=bundle
+[[ $part == modules ]] && kind=module
+awk -F'\t' -v kind="$kind" '
     # The budget: name, most bytes.
     NR == FNR { if ($0 !~ /^#/ && NF) max[$1] = $2; next }
-    index($1, "size." part ".") == 1 {
+    index($1, "size." kind ".") == 1 {
         name = substr($1, 6); n++
         if (!(name in max)) { printf "NO BUDGET  %-28s %10d\n", name, $2; bad = 1; next }
         if ($2 !~ /^[0-9]+$/) { printf "NO SIZE    %s\n", name; bad = 1; next }
