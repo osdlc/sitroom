@@ -42,8 +42,10 @@ git tag v0.9.0 && git push origin v0.9.0
 
 1. `test`: the whole of `rust-ci.yml` on the tagged commit, with macOS and Windows, which pull
    requests leave out. Nothing is published unless it passes. It can wait an hour or more for a
-   macOS runner. For a flaky test or a cancelled job, re-run the failed jobs. For a real failure,
-   delete the tag, merge the fix and tag again: the version is not on crates.io yet.
+   macOS runner. When GitHub cancels a job of this workflow for want of a runner,
+   `release-retry.yml` re-runs it, up to 5 attempts. For a flaky test, re-run the failed jobs.
+   For a real failure, delete the tag, merge the fix and tag again: the version is not on
+   crates.io yet.
 2. `publish`: waits for approval of the `crates-io` environment, checks the tag matches the
    version, then runs `scripts/crates.sh dry-run` (builds the UI into `crates/web/ui`, packs and
    builds every crate) and `scripts/crates.sh publish`. A version already on crates.io (published
