@@ -2206,12 +2206,12 @@ dependencies = [
 
 [[package]]
 name = "etag-write"
-version = "0.3.3"
+version = "0.3.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b107ff38d6b061f28654b057fe290eb2e901928a5c4560a9cbfab7028c3bab44"
+checksum = "ff4b0b1b19ad4ab1f3c2d22f2219f4c1cd19ff415fbd706a76aee5432fae4db0"
 dependencies = [
- "sha2 0.10.9",
  "thiserror 2.0.21",
+ "vfs-seam",
 ]
 
 [[package]]
@@ -9609,6 +9609,18 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 
 [[package]]
+name = "vfs-seam"
+version = "0.3.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7b106c2fa6394b01a33dd4059730dbdd51724df53c1221dd21372fabb759509b"
+dependencies = [
+ "rustix 1.1.6",
+ "sha2 0.10.9",
+ "thiserror 2.0.21",
+ "winsafe",
+]
+
+[[package]]
 name = "vsimd"
 version = "0.8.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -10982,6 +10994,12 @@ dependencies = [
  "cfg-if",
  "windows-sys 0.60.2",
 ]
+
+[[package]]
+name = "winsafe"
+version = "0.0.29"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9ef0ffc427f045c0cc9ebffd6f4f91153dcd2a1547b5c3c29ee3f541e16e95c6"
 
 [[package]]
 name = "wio"
